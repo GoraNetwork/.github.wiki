@@ -55,11 +55,11 @@ To become a Gora node operator, one should possess the following:
   preferably, run their own Algorand nodes. The latter is beyond the scope of
   this document, but is well-described in [Algorand's official guide](https://developer.algorand.org/docs/run-a-node/setup/install/).
 
-- An Algorand mainnet account with a wallet connected to it for making the
-  transactions receiving Gora tokens and staking them.
+- A funded Algorand mainnet account with a wallet connected to it for opting into
+  Gora applications, receiving Gora tokens and staking them.
 
 - A 64-bit x86 Linux host with [Docker](https://docker.io/ "Docker official website")
-  installed or an [AWS](https://aws.amazon.com/ "AWS Official website") account.
+  installed, or an [AWS](https://aws.amazon.com/ "AWS Official website") account.
   Gora software is not thoroughly tested on Mac OS at this time, but some of its
   users reported success with Linux instrucitons, so others are welcome to
   follow them at their own risk.
@@ -110,7 +110,7 @@ with text prompts and messages. You can abort the process at any time by pressin
 above process pointed you to. If it has not, simply send 10 ALGOs to the
 participation account address using your Algorand wallet.*
 
-#### 3a) Run Gora Node Runner on any Docker-enabled host
+#### 3a) Start Gora Node on any Docker-enabled host
 
 Before continuing, make sure that you have installed Docker and *added yourself
 to the `docker` group* on your host. To start your node, execute: `./goracle
@@ -140,7 +140,7 @@ To make it switch into background upon startup, add `--background` to the comman
 To quickly check instance status, use `goracle docker-status`. To inspect instance's
 logs, use docker log command, e.g.: `docker logs -fn 100 goracle-nr`.
 
-#### 3b) Run Node Runner on AWS
+#### 3b) Start Gora Node on AWS
 
 *AWS functionality is currently* **experimental**, *new users are encouraged to
 skip un their node locally*. *If you are willing to try running on AWS, execute*
@@ -148,7 +148,7 @@ skip un their node locally*. *If you are willing to try running on AWS, execute*
 
 Running your Gora node on AWS is a lower maintenance, albeit somewhat less
 flexible and less economical option. To begin, download and install [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-You should be able start your Gora node right away by running `./gora aws-start`.
+You then should be able start your Gora node right away by running `./gora aws-start`.
 During a first-time execution, several AWS configuration items will be set up
 for you, producing an output like:
 
@@ -174,14 +174,12 @@ State: Running
 Started at: 2022-07-04T17:33:08.803Z
 Uptime: 2 min.
 Task ID: "2468d56dff884c9ca536fb2e537f8928"
-IP: 3.68.119.121
 ```
 
-The IP address above is the public address of your node. Node log messages can
-be inspected using AWS web UI or by running `./gora aws-log`. To bring the node
-down, execute `./gora aws-stop`.
+Your node log messages can be inspected using AWS web UI or by running `./gora
+aws-log`.
 
-#### 4) Stop a Node Runner instance
+#### 4) Stop Gora node
 
 To stop an instance run locally in the foreground, hit `Ctrl-C`, or execute
 `./gora docker-stop` if it is running in the background. For stopping an
@@ -189,14 +187,13 @@ AWS-deployed Node Runner instance, execute: `./gora aws-stop`.
 
 ### Updating Gora Software
 
-* Gora CLI tool is updated with `goracle update` command. It checks whether
-  there is a more recent version than the one being run, and if so, offers to
-  upgrade it by downloading and replacing `goracle` binary. Current binary will
-  be backed up.
+Gora CLI tool is updated with `gora update` command. It checks whether there is
+a more recent version than the one being run, and if so, offers to upgrade it by
+downloading and replacing `gora` binary. Current binary will be backed up.
 
-* Gora Node Runner is distributed as a docker image, so it will be
-  automatically updated whenever your Gora node is started. To ensure that
-  you are running the latest version, simply stop and start your node again.
+Gora Node Runner is distributed as a docker image, so it will be automatically
+updated whenever your Gora node is started. To ensure that you are running the
+latest version, simply stop and start your node again.
 
 ### Background information
 
@@ -205,13 +202,13 @@ AWS-deployed Node Runner instance, execute: `./gora aws-stop`.
 To ensure security of operator's staked assets, a Gora node uses not one, but
 two Algorand accounts:
 
-  * *Main account* stakes operator's GORA tokens and receives rewards earned by
-    the node. Its private key is never exposed to the node sofware.
+* *Main account* stakes operator's GORA tokens and receives rewards earned by
+  the node. Its private key is never exposed to the node sofware.
 
-  * *Participation account* is created specifically for the use by Gora node
-    and linked to the main account with a record the blockchain. Participation
-    account has no access to operator's stake or rewards, except the small
-    amount accrued since the last time rewards were claimed.
+* *Participation account* is created specifically for the use by Gora node
+  and linked to the main account with a record the blockchain. Participation
+  account has no access to operator's stake or rewards, except the small
+  amount accrued since the last time rewards were claimed.
 
 This keeps staked tokens and most of the rewards safe in the unlikely case that
 your Node Runner instance is compromised.
@@ -222,7 +219,7 @@ Gora config file contains settings specific for your Gora node in JSON
 format. When deploying a node to the cloud or launching it locally, Gora CLI
 tool reads this file and passes its contents to the Node Runner via Docker
 container environment settings. The default location of Gora config file is
-`~/.goracle`. It should contain at least the following settings:
+`~/.gora`. It should contain at least the following settings:
 
 ```
 {
@@ -255,7 +252,7 @@ instead requires the following setting:
 ```
 
 **Important!** *Config file access permissions must be set to deny all access to
-anyone but the user. On Linux, this is done by running: `chmod 0600 ~/.goracle`.
+anyone but the owner. On Linux, this is done by running: `chmod 0600 ~/.gora`.
 To protect your account, Gora CLI tool will fail to work otherwise.*
 
 ## Developing applications with Gora
