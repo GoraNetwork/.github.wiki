@@ -1,14 +1,14 @@
 ## About Gora
 
-[Gora](https://gora.io/ "Gora official website") allows smart contracts on
-[Algorand](https://algorand.com/ "Algorand official website") blockchain
-to interact with the outside world. Getting financial information from select
-high-quality providers, querying and extracting data from any public URL, calling
-online APIs or running arbitrary code without the limitations of on-chain
-execution - is all made possible by Gora. To maintain security and trust, Gora
-relies on decentralization. A network of independent Gora nodes executes requested
-operations in parallel and verifies the outcome through a consensus procedure
-based on the same principles as Algorand itself.
+[Gora](https://gora.io/ "Gora official website") enables
+[Algorand](https://algorand.com/ "Algorand official website") smart contracts to
+interact with the outside world. Getting financial information from select
+high-quality providers, querying and extracting data from any public URL,
+calling online APIs or running arbitrary code without the limitations of
+on-chain execution is all made possible by Gora. To maintain security and
+trust, Gora relies on decentralization. A network of independent Gora nodes
+executes requested operations in parallel and verifies the outcome through a
+consensus procedure based on the same principles as Algorand itself.
 
 Customers interact with Gora in one of the three roles: investor, node operator
 and smart contract developer. An investor purchases Gora tokens and delegates
