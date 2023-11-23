@@ -5,11 +5,14 @@
 to interact with the outside world. Querying financial information from select
 high-quality providers, extracting any data from arbitrary URLs, calling
 online  APIs or running arbitrary code without the limitations of on-chain
-execution -- is all made possible by Gora.
+execution -- is all made possible by Gora. To maintain security and trust, Gora
+relies on decentralization. A network of Gora nodes executes requested
+operations in parallel and verifies the outcome through a consensus procedure
+based on the same principles as Algorand itself.
 
-To maintain security and trust, Gora relies on decentralization. A network of
-Gora nodes executes requested operations in parallel and verifies the outcome
-through a consensus procedure based on the same principles as Algorand itself.
+## How Gora works
+
+## Gora token staking and delegation
 
 Customers interact with Gora in one of three roles: investor, node operator or
 smart contract developer. An investor purchases Gora tokens and delegates them
@@ -18,7 +21,6 @@ Gora tokens and runs a Gora node to process oracle requests and receive rewards
 from the requesters. A smart contract developer writes applications that make
 use of Gora smart contract API.
 
-## How Gora works
 ## Running a Gora node
 
 ### Introduction
