@@ -1,21 +1,22 @@
-Here you will find complete public documentation for [Gora decentralized
-oracle](https://gora.io/ "Gora official website").
-
 ## About Gora
 
-Gora enables smart contracts on [Algorand](https://algorand.com/ "Algorand official website")
-to query data from online sources or run arbitrary code without the limitations
-of on-chain execution. To maintain security and trust, Gora relies on
-decentralization. A network of Gora nodes executes requested operations in
-parallel and verifies the outcome through a consensus procedure, based on the
-same principles as Algorand itself.
+[Gora](https://gora.io/ "Gora official website") allows smart contracts on
+[Algorand](https://algorand.com/ "Algorand official website")
+to interact with the outside world. Querying financial information from select
+high-quality providers, extracting any data from arbitrary URLs, calling
+online  APIs or running arbitrary code without the limitations of on-chain
+execution -- is all made possible by Gora.
+
+To maintain security and trust, Gora relies on decentralization. A network of
+Gora nodes executes requested operations in parallel and verifies the outcome
+through a consensus procedure based on the same principles as Algorand itself.
 
 Customers interact with Gora in one of three roles: investor, node operator or
-smart contract developer. An investor can purchase Gora tokens and delegate them
-to a node operator to receive profit. A node operator stakes Gora tokens that
-they own or are delegated by investors, and runs a Gora node to process
-oracle requests using that stake. A smart contract developer writes applications
-that make use of Gora smart contract API.
+smart contract developer. An investor purchases Gora tokens and delegates them
+to a node operator to receive a share of their rewards. A node operator stakes
+Gora tokens and runs a Gora node to process oracle requests and receive rewards
+from the requesters. A smart contract developer writes applications that make
+use of Gora smart contract API.
 
 ## How Gora works
 ## Running a Gora node
