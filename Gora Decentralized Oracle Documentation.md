@@ -6,15 +6,15 @@ to interact with the outside world. Querying financial information from select
 high-quality providers, querying and extracting data from arbitrary URLs, calling
 online APIs or running arbitrary code without the limitations of on-chain
 execution - is all made possible by Gora. To maintain security and trust, Gora
-relies on decentralization. A network of Gora nodes executes requested
+relies on decentralization. A network of independent Gora nodes executes requested
 operations in parallel and verifies the outcome through a consensus procedure
 based on the same principles as Algorand itself.
 
-Customers interact with Gora in one of three roles: investor, node operator or
-smart contract developer. An investor purchases Gora tokens and delegates them
-to a node operator, receiving a share of their rewards. A node operator stakes
-Gora tokens (their own or investor's) and runs Gora Node Runner software to
-process oracle requests and receive tokens in rewards. A smart contract
+Customers interact with Gora in one of the three roles: investor, node operator
+and smart contract developer. An investor purchases Gora tokens and delegates
+them to a node operator, receiving a share of their rewards. A node operator
+stakes Gora tokens (their own or investor's) and runs Gora Node Runner software
+to process oracle requests and receive tokens in rewards. A smart contract
 developer writes applications that make use of Gora smart contract API. The
 following sections contain detailed documentation for each of these usage
 scenarios.
@@ -25,7 +25,7 @@ scenarios.
 
 ## Running a Gora node
 
-### Overview
+### Introduction
 
 Gora node functionality is provided by *Gora Node Runner (GNR)* sofware.
 It performs the following key tasks:
@@ -37,43 +37,27 @@ It performs the following key tasks:
 The GNR is distributed as a Linux-based [Docker](https://docker.io/ "Docker official website")
 image. It can to run on any docker-enabled customer host or in Amazon cloud as an
 [AWS Fargate](https://aws.amazon.com/fargate/ "AWS Fargate official page")
-application. GNR is installed and managed via [Gora CLI tool](https://download.goracle.io/ "Gora CLI tool downloads area")
-- a self-contained command-line executable. A live Algorand node is required by GNR
-to interact with the blockchain, so a Gora node operator must have access to a
-publically available Algorand node or run one of their own.
-
-Any problems encountered using Gora software as described in this manual, or
-errors in the manual itself, should be reported here:
-https://validators.goracle.io/bugreport
+application. GNR is installed and managed via [Gora CLI tool](https://download.goracle.io/ "Gora CLI tool downloads area") -
+a self-contained command-line executable.
 
 ### Prerequisites
 
-This manual is written for someone able to work with command-line (CLI) tools
-and Linux OS in general. Advanced customization may require editing of text
-files in JSON format. If you are not comfortable with the above, it is
-recommended that you enlist professional help or get up to speed using resources
-widely available online.
+To become a Gora node operator, one should possess the following:
 
-For the Node Runner, 64-bit x86 hardware is currently officially supported. Mac,
-ARM, older 32-bit or any other non-amd86 hardware platforms are not. Most of
-these have no inherent incompatibilities with Gora software and will likely
-be supported in future releases. For the CLI tool, Mac platform is supported
-as well as Linux.
+- Ability to work with command-line (CLI) tools and Linux OS in general.
+  Advanced customization may require editing of text files in JSON
+  format. If you are not comfortable with the above, it is recommended that you
+  enlist professional help or get up to speed using resources widely available
+  online.
 
-### Permissions
+- Access to a live Algorand node connected to the mainnet network. Gora node
+  operators may use one of the free Algorand API service providers or,
+  preferably, run their own Algorand nodes. The latter is beyond the scope of
+  this document and is better described in [Algorand's official guide](https://developer.algorand.org/docs/run-a-node/setup/install/).
 
-**At no time should you run Gora software as root**. If hacked, software
-executed as root becomes gateway to complete control of the system it is running
-on. This makes such software a high-priority target for hackers, which is
-neither in Gora's interest nor yours. No support will be provided for such usage
-scenarios.
-
-You should be able to run Gora software as a normal user with no additional
-setup. If you run into a permissions issue, **do not use `sudo`** to force your
-way through. If the error is docker-related, make sure you have added yourself
-to the `docker` user group. If adding priveleges to your normal user is
-undesirable, create a new user `goracle` with `useradd` command, give it the
-necessary permissions and perform all operations as them.
+- A 64-bit x86 Linux host with [Docker](https://docker.io/ "Docker official website")
+  installed or an [AWS](https://aws.amazon.com/ "AWS Official website") account.
+  Mac OS users can follow Linux instructions an their own risk.
 
 ### Getting Started
 
@@ -99,6 +83,18 @@ Initialization of a new Gora node involves the following key steps:
   * Creating a Gora config file `~/.goracle` with info on these accounts as
     well as connection details for the Algorand node that your Gora node will
     use.
+
+**WARNING! At no time should you run Gora software as root**. If hacked, a program
+executed with root priveleges becomes a gateway to complete control of your system.
+This makes such software a high-priority target for hackers, which is neither in
+Gora's interest nor yours. No support will be provided for such usage scenarios.
+
+You should be able to run Gora software as a normal user with no additional
+setup. If you run into a permissions issue, **do not use `sudo`** to force your
+way through. If the error is docker-related, make sure you have added yourself
+to the `docker` user group. If adding priveleges to your normal user is
+undesirable, create a new user `goracle` with `useradd` command, give it the
+necessary permissions and perform all operations as them.
 
 To start the process, run `./goracle init`. You will be guided through the steps
 with text prompts and messages. You can abort the process at any time by pressing
