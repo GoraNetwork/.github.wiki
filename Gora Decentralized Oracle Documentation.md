@@ -55,6 +55,9 @@ To become a Gora node operator, one should possess the following:
   preferably, run their own Algorand nodes. The latter is beyond the scope of
   this document, but is well-described in [Algorand's official guide](https://developer.algorand.org/docs/run-a-node/setup/install/).
 
+- An Algorand mainnet account with a wallet connected to it for making the
+  transactions receiving Gora tokens and staking them.
+
 - A 64-bit x86 Linux host with [Docker](https://docker.io/ "Docker official website")
   installed or an [AWS](https://aws.amazon.com/ "AWS Official website") account.
   Gora software is not thoroughly tested on Mac OS at this time, but some of its
@@ -71,86 +74,49 @@ To become a Gora node operator, one should possess the following:
     When using docker, ensure that you are able to use docker as a normal, non-root
     user; usually this requires adding yourself to the `docker` group, then logging
     out and back in.
-  * [Download](https://download.goracle.io/latest-release/linux/goracle) Gora CLI tool.
-    To do it with `wget` run: `https://download.goracle.io/latest-release/linux/goracle -O goracle`
-  * Make the downloaded binary executable by running `chmod u+x ./goracle`
+  * [Download](https://download.gora.io/latest-release/linux/gora) Gora CLI tool.
+    To do it with `wget` run: `https://download.gora.io/latest-release/linux/gora -O gora`
+  * Make the downloaded binary executable by running `chmod u+x ./gora`
 
 #### 2) Initialize your installation
 
 Initialization of a new Gora node involves the following key steps:
 
   * Creating your Gora *participation account* on Algorand
-  * Initializing it by linking it to your main Algorand account and supplying it with
-    tokens and Algo.
-  * Creating a Gora config file `~/.goracle` with info on these accounts as
-    well as connection details for the Algorand node that your Gora node will
-    use.
+  * Initializing it by linking it to your main Algorand account and supplying
+    it with Gora tokens and Algo.
+  * Creating a Gora config file `~/.gora` with the info on these accounts as
+    well as connection details for the Algorand node that your Gora node will use.
 
 **WARNING!** *At no time should you run Gora software as root. If hacked, a program
 executed with root priveleges becomes a gateway to complete control of your system.
 This makes such software a high-priority target for hackers, which is neither in
-Gora's interest nor yours. No support will be provided for such usage scenarios.*
+Gora's interest nor yours.* **No support** *will be provided for such usage
+scenarios.*
 
 *You should be able to run Gora software as a normal user with no additional
-setup. If you run into a permissions issue,* **do not use `sudo`** *to force your
+setup. If you run into a permissions issue,* **do NOT use `sudo`** *to force your
 way through. If the error is docker-related, make sure you have added yourself
 to the `docker` user group. If adding priveleges to your normal user is
-undesirable, create a new user `goracle` with `useradd` command, give it the
+undesirable, create a new user `gora` with `useradd` command, give it the
 necessary permissions and perform all operations as them.*
 
-To start the process, run `./goracle init`. You will be guided through the steps
+To start the process, run `./gora init`. You will be guided through the steps
 with text prompts and messages. You can abort the process at any time by pressing
-Ctrl-C. To start over, rename or delete the produced config file `~/.goracle`.
+`Ctrl-C`. To start over, rename or delete the produced config file `~/.gora`.
 
-*Make sure that your participation account balance is at least **10 ALGOs***. It
-should have received them during initialization via Gora web app. If it has
-not, simply send 10 ALGOs to the participation account address using your Algorand
-wallet.
+*Make sure that your participation account balance is at least* **10 ALGOs***.
+*It should have received them during initialization via Gora web app that the
+above process pointed you to. If it has not, simply send 10 ALGOs to the
+participation account address using your Algorand wallet.*
 
-#### 3a) Run Node Runner on AWS
+#### 3a) Run Gora Node Runner on any Docker-enabled host
 
-*AWS functionality is currently **experimental**, new users are encouraged to
-skip to the section **3b** and run their node locally. If you are willing to
-try running on AWS, run* `export GORACLE_EXPERIMENTAL_MODE=1` *and proceed with
-caution.*
-
-Download and install [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
-To start your node, run `./goracle aws-start`. If it is the first time, several
-AWS configuration items will be set up for you, producing an output like:
-```
-Creating security group "goracle-nr-sg"
-Creating log group "goracle-nr-logs"
-Registering task definition "goracle-nr-task"
-```
-Then you should see the kind of output that would appear every time you start
-your node up:
-```
-Startup initiated, task ID: "2468d56dff884c9ca536fb2e537f8928"
-```
-
-This means the node is starting up and should be online shortly. You can check
-its status by executing `./goracle aws-status`, which should eventually produce
-an output like:
-```
-State: Running
-Started at: 2022-07-04T17:33:08.803Z
-Uptime: 2 min.
-Task ID: "2468d56dff884c9ca536fb2e537f8928"
-IP: 3.68.119.121
-```
-
-The IP address above is the public address of your node. Node log messages can
-be inspected using AWS web UI or by running `./goracle aws-log`. To bring the node
-down, execute `./goracle aws-stop`.
-
-#### 3b) Run Node Runner on any Docker-enabled host
-
-Running your Gora node outside of cloud environments gives you more control
-and can be more economical. Before continuing, make sure that you have installed
-Docker and *added yourself to the `docker` group* on your host. To start your
-node, execute: `./goracle docker-start`.  When run for the first time, it will
-pull docker image from the registry. Then Node Runner will be launched, logging
-its messages to standard output, e.g.:
+Before continuing, make sure that you have installed Docker and *added yourself
+to the `docker` group* on your host. To start your node, execute: `./goracle
+docker-start`.  When run for the first time, it will pull docker image from the
+registry. Then Node Runner will be launched, logging its messages to standard
+output, e.g.:
 ```
 2023-03-30T14:20:45.540Z INFO  Starting Gora Node Runner
 2023-03-30T14:20:45.733Z INFO  Version: "1.0.18"
@@ -174,11 +140,52 @@ To make it switch into background upon startup, add `--background` to the comman
 To quickly check instance status, use `goracle docker-status`. To inspect instance's
 logs, use docker log command, e.g.: `docker logs -fn 100 goracle-nr`.
 
+#### 3b) Run Node Runner on AWS
+
+*AWS functionality is currently* **experimental**, *new users are encouraged to
+skip un their node locally*. *If you are willing to try running on AWS, execute*
+`export GORACLE_EXPERIMENTAL_MODE=1` *and proceed with caution.*
+
+Running your Gora node on AWS is a lower maintenance, albeit somewhat less
+flexible and less economical option. To begin, download and install [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html).
+You should be able start your Gora node right away by running `./gora aws-start`.
+During a first-time execution, several AWS configuration items will be set up
+for you, producing an output like:
+
+```
+Creating security group "goracle-nr-sg"
+Creating log group "goracle-nr-logs"
+Registering task definition "goracle-nr-task"
+```
+
+After that, you should see the kind of output that would appear every time you
+start your Gora node up:
+
+```
+Startup initiated, task ID: "2468d56dff884c9ca536fb2e537f8928"
+```
+
+This means that your node startup has been requested from AWS and it should
+be online shortly. You can check up on its status by executing `./gora aws-status`,
+which should eventually produce an output like:
+
+```
+State: Running
+Started at: 2022-07-04T17:33:08.803Z
+Uptime: 2 min.
+Task ID: "2468d56dff884c9ca536fb2e537f8928"
+IP: 3.68.119.121
+```
+
+The IP address above is the public address of your node. Node log messages can
+be inspected using AWS web UI or by running `./gora aws-log`. To bring the node
+down, execute `./gora aws-stop`.
+
 #### 4) Stop a Node Runner instance
 
-To stop an AWS-deployed Node Runner instance, run: `./goracle aws-stop`. For stopping
-a locally run instance, hit Ctrl-C if it is running in the foreground, or execute
-`./goracle docker-stop` to stop a background instance.
+To stop an instance run locally in the foreground, hit `Ctrl-C`, or execute
+`./gora docker-stop` if it is running in the background. For stopping an
+AWS-deployed Node Runner instance, execute: `./gora aws-stop`.
 
 ### Updating Gora Software
 
