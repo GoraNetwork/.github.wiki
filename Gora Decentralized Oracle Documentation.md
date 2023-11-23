@@ -15,9 +15,10 @@ and smart contract developer. An investor purchases Gora tokens and delegates
 them to a node operator, receiving a share of their rewards. A node operator
 stakes Gora tokens (their own or investor's) and runs Gora Node Runner software
 to process oracle requests and receive tokens in rewards. A smart contract
-developer writes applications that make use of Gora smart contract API. The
-following sections contain detailed documentation for each of these usage
-scenarios.
+developer writes applications that make use of Gora smart contract API.  Here
+you will find detailed documentation for each of these usage scenarios.
+
+## Contents
 
  * [Gora token staking and delegation](#gora-token-staking-and-delegation)
  * [Running a Gora node](#running-a-gora-node)
