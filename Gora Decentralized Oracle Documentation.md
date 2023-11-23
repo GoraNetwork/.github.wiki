@@ -86,17 +86,17 @@ Initialization of a new Gora node involves the following key steps:
     well as connection details for the Algorand node that your Gora node will
     use.
 
-> **WARNING! At no time should you run Gora software as root**. If hacked, a program
-> executed with root priveleges becomes a gateway to complete control of your system.
-> This makes such software a high-priority target for hackers, which is neither in
-> Gora's interest nor yours. No support will be provided for such usage scenarios.
->
-> You should be able to run Gora software as a normal user with no additional
-> setup. If you run into a permissions issue, **do not use `sudo`** to force your
-> way through. If the error is docker-related, make sure you have added yourself
-> to the `docker` user group. If adding priveleges to your normal user is
-> undesirable, create a new user `goracle` with `useradd` command, give it the
-> necessary permissions and perform all operations as them.
+**WARNING!** *At no time should you run Gora software as root. If hacked, a program
+executed with root priveleges becomes a gateway to complete control of your system.
+This makes such software a high-priority target for hackers, which is neither in
+Gora's interest nor yours. No support will be provided for such usage scenarios.*
+
+*You should be able to run Gora software as a normal user with no additional
+setup. If you run into a permissions issue,* **do not use `sudo`** *to force your
+way through. If the error is docker-related, make sure you have added yourself
+to the `docker` user group. If adding priveleges to your normal user is
+undesirable, create a new user `goracle` with `useradd` command, give it the
+necessary permissions and perform all operations as them.*
 
 To start the process, run `./goracle init`. You will be guided through the steps
 with text prompts and messages. You can abort the process at any time by pressing
