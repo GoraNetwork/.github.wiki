@@ -1,12 +1,10 @@
-# Gora Decentralized Oracle Documentation
-
 Welcome to GORA main documentation page.
 
-## How Gora decentralized oracle works
+# How Gora decentralized oracle works
 
-## Running a Gora node
+# Running a Gora node
 
-### Introduction
+## Introduction
 
 Gora Node Runner (GNR) is the sofware implementing Gora network node. It
 performs the following key tasks:
@@ -26,7 +24,7 @@ Any problems encountered using Gora software as described in this manual, or
 errors in the manual itself, should be reported here:
 https://validators.goracle.io/bugreport
 
-### Prerequisites
+## Prerequisites
 
 This manual is written for someone able to work with command-line (CLI) tools
 and Linux OS in general. Advanced customization may require editing of text
@@ -40,7 +38,7 @@ these have no inherent incompatibilities with Gora software and will likely
 be supported in future releases. For the CLI tool, Mac platform is supported
 as well as Linux.
 
-### Permissions
+## Permissions
 
 **At no time should you run Gora software as root**. If hacked, software
 executed as root becomes gateway to complete control of the system it is running
@@ -55,9 +53,9 @@ to the `docker` user group. If adding priveleges to your normal user is
 undesirable, create a new user `goracle` with `useradd` command, give it the
 necessary permissions and perform all operations as them.
 
-### Getting Started
+## Getting Started
 
-#### 1) Install the required software
+### 1) Install the required software
 
   * Install [Docker](https://docs.docker.com/get-docker/ "Docker official installation documentation")
     engine if you want to run your node locally, or [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html "AWS CLI getting started guide")
@@ -69,7 +67,7 @@ necessary permissions and perform all operations as them.
     To do it with `wget` run: `https://download.goracle.io/latest-release/linux/goracle -O goracle`
   * Make the downloaded binary executable by running `chmod u+x ./goracle`
 
-#### 2) Initialize your installation
+### 2) Initialize your installation
 
 Initialization of a new Gora node involves the following key steps:
 
@@ -89,7 +87,7 @@ should have received them during initialization via Gora web app. If it has
 not, simply send 10 ALGOs to the participation account address using your Algorand
 wallet.
 
-#### 3a) Run Node Runner on AWS
+### 3a) Run Node Runner on AWS
 
 *AWS functionality is currently **experimental**, new users are encouraged to
 skip to the section **3b** and run their node locally. If you are willing to
@@ -125,7 +123,7 @@ The IP address above is the public address of your node. Node log messages can
 be inspected using AWS web UI or by running `./goracle aws-log`. To bring the node
 down, execute `./goracle aws-stop`.
 
-#### 3b) Run Node Runner on any Docker-enabled host
+### 3b) Run Node Runner on any Docker-enabled host
 
 Running your Gora node outside of cloud environments gives you more control
 and can be more economical. Before continuing, make sure that you have installed
@@ -156,13 +154,13 @@ To make it switch into background upon startup, add `--background` to the comman
 To quickly check instance status, use `goracle docker-status`. To inspect instance's
 logs, use docker log command, e.g.: `docker logs -fn 100 goracle-nr`.
 
-#### 4) Stop a Node Runner instance
+### 4) Stop a Node Runner instance
 
 To stop an AWS-deployed Node Runner instance, run: `./goracle aws-stop`. For stopping
 a locally run instance, hit Ctrl-C if it is running in the foreground, or execute
 `./goracle docker-stop` to stop a background instance.
 
-### Updating Gora Software
+## Updating Gora Software
 
 * Gora CLI tool is updated with `goracle update` command. It checks whether
   there is a more recent version than the one being run, and if so, offers to
@@ -173,9 +171,9 @@ a locally run instance, hit Ctrl-C if it is running in the foreground, or execut
   automatically updated whenever your Gora node is started. To ensure that
   you are running the latest version, simply stop and start your node again.
 
-### Background information
+## Background information
 
-#### Gora Algorand accounts
+### Gora Algorand accounts
 
 To ensure security of operator's staked assets, a Gora node uses not one, but
 two Algorand accounts:
@@ -191,7 +189,7 @@ two Algorand accounts:
 This keeps staked tokens and most of the rewards safe in the unlikely case that
 your Node Runner instance is compromised.
 
-#### Gora config file
+### Gora config file
 
 Gora config file contains settings specific for your Gora node in JSON
 format. When deploying a node to the cloud or launching it locally, Gora CLI
@@ -233,7 +231,7 @@ instead requires the following setting:
 anyone but the user. On Linux, this is done by running: `chmod 0600 ~/.goracle`.
 To protect your account, Gora CLI tool will fail to work otherwise.*
 
-## Developing applications with Gora
+# Developing applications with Gora
 
 This document describes the API for making Gora oracle requests and receiving
 responses. It is intended to be definitive source for Gora Node Runner software
@@ -242,7 +240,7 @@ behavior. The focus is on being complete, current and application-agnostic.
 For getting started with Gora in smart contracts, developers are advised to use
 Gora-provided AlgoKit application template.
 
-### Requesting oracle data
+## Requesting oracle data
 
 Oracle requests are made by calling `request` method of the main Gora smart
 contract. This contract's application ID is a part of Gora network
@@ -260,7 +258,7 @@ The `request` method accepts following arguments:
  * `dest_method` - Name of the method to call in the smart contract specified
    by `dest_id`.
 
-#### Encoding request specification
+### Encoding request specification
 
 Request specification (spec) is defined and encoded as an [Algorand ABI type](https://arc.algorand.foundation/ARCs/arc-0004 "Algorand ABI specification").
 It is a structured type that holds properties of the request. Its structure
@@ -279,7 +277,7 @@ Where:
 A a source specification describes oracle sources queried in the request. It is
 an ABI tuple, its format depends on the request type and is described below.
 
-##### Request type #1 - for predefined oracle sources
+#### Request type #1 - for predefined oracle sources
 
 This is the original Gora request type which relies on oracle source definitions
 bundled with the Node Runner software. Source specifications for requests of this
@@ -289,7 +287,7 @@ type contain the following fields:
  * `sourceArgs[]` - array of `byte[]` strings, arguments to the source
  * `maxAge: uint32` - maximum age of source data in seconds to be considered valid
 
-###### Parametrized oracle sources
+##### Parametrized oracle sources
 
 To add flexibility to requests of type #1, certain parameters of oracle source
 definitions can be specified at run time on per-request basis.
@@ -308,7 +306,7 @@ substituted values are always treated as strings. For example, when supplying a
 parameter to set `roundTo` field to `5`, string `"5"` must be used rather than
 the number.
 
-##### Request type #2 - general URL requests
+#### Request type #2 - general URL requests
 
 This type of oracle request was introduced for additional flexibility and
 security. It does not depend on a pre-configured list of oracle sources and
@@ -328,7 +326,7 @@ Source specifications for requests of this type contain the following fields:
  * `reserved2: uint32` - reserved for future use
  * `reserved3: uint32` - reserved for future use
 
-###### Third-party authentication
+##### Third-party authentication
 
 Requests of type 2 support using third party services to access sources that
 require authentication. For example, a price data feeds provider may protect
@@ -342,7 +340,7 @@ source specification is filled, Node Runner software will call this URL and
 receive a temporary auth key. The authenticator service will check that the
 node runner and the oracle request are both eligible to receive it.
 
-###### Data extraction expressions
+##### Data extraction expressions
 
 Expressions in `valueExpr` and `timestampExpr` fields follow the format:
 `<type>:<expression>`, e.g. `jsonpath:$.data`. The following expression
@@ -354,7 +352,7 @@ types are supported:
  * `substr`: substring specification, start and end offsets, e.g. `substr:4,11` 
  * `bytes`: same as substr, but operates on bytes rather than characters
 
-##### Request type #3 - off-chain computation
+#### Request type #3 - off-chain computation
 
 For use cases that require even more flexibility, Gora supports oracle requests
 that execute user-supplied [Web Assembly](https://webassembly.org/) code. The
@@ -399,7 +397,7 @@ step currently executing via the structure passed to it as `goraCtx` argument.
 The program signals to the Node Runner whether it wants to execute another step
 or terminate with the main function return value.
 
-##### Multi-value requests and responses
+#### Multi-value requests and responses
 
 This feature allows requests of type 1 and 2 to fetch multiple pieces of data
 from the same source response. Normally, `valuePath` property contains a single
@@ -418,7 +416,7 @@ in such responses are stringified, including numbers. For example, number
 `9183` will be returned as ASCII string `"9183"`. Smart contract code handling
 the response must make the necessary conversions.
 
-##### Rounding numeric response values
+#### Rounding numeric response values
 
 Certain kinds of data, such as cryptocurrency exchange rates, are so volatile
 that different Gora nodes are likely to get slightly different results
@@ -433,7 +431,7 @@ affect the fractional part of the rounded number, all integer digits are always
 preserved. For example, if rounding parameter is set to "7", the number 123890.7251
 will be rounded to 123890.7, but the number 98765430 will remain unaffected.
 
-##### Example: generating an oracle request spec in Javascript
+#### Example: generating an oracle request spec in Javascript
 
 We start by building the request spec ABI type to encode our request. It can
 be accomplished in a single call, but will be done in steps here for clarity:
@@ -484,7 +482,7 @@ const requestSpec = requestSpecType.encode([
 Done. The `requestSpec` variable can now be used for `spec` argument when calling
 the `request` method for Gora main smart contract.
 
-#### Decoding request responses
+### Decoding request responses
 
 Results of an oracle request are returned by calling `dest_method` method of the
 smart contract specified in `dest_id`. The method gets passed the following two
@@ -504,7 +502,7 @@ The `body` argument contains an ABI-encoded tuple of the following structure:
  * `uint64` - bit field with bits corresponding to the request sources;
    if n'th bit is set, the n'th source has failed to yield a valid value.
 
-##### Result error codes
+#### Result error codes
 
  * `0` - normal result.
  * `1` - result was truncated because it was over the allowed size. Result
@@ -515,7 +513,7 @@ Unless the numeric type has been explicitly specified for the return value, it
 will be encoded as a string. If value expression is a JSON path that matches
 an object, it will stringified, e.g. `'{ "date": "01-01-2020", "price": 123 }'`.
 
-##### Numeric oracle return values
+#### Numeric oracle return values
 
 When returned oracle value is a number, it is encoded into a 17-byte array.
 `0`'s byte encodes value type:
