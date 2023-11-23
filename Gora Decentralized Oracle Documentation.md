@@ -2,8 +2,8 @@
 
 [Gora](https://gora.io/ "Gora official website") allows smart contracts on
 [Algorand](https://algorand.com/ "Algorand official website") blockchain
-to interact with the outside world. Querying financial information from select
-high-quality providers, querying and extracting data from arbitrary URLs, calling
+to interact with the outside world. Getting financial information from select
+high-quality providers, querying and extracting data from any public URL, calling
 online APIs or running arbitrary code without the limitations of on-chain
 execution - is all made possible by Gora. To maintain security and trust, Gora
 relies on decentralization. A network of independent Gora nodes executes requested
@@ -37,7 +37,7 @@ It performs the following key tasks:
 The GNR is distributed as a Linux-based [Docker](https://docker.io/ "Docker official website")
 image. It can to run on any docker-enabled customer host or in Amazon cloud as an
 [AWS Fargate](https://aws.amazon.com/fargate/ "AWS Fargate official page")
-application. GNR is installed and managed via [Gora CLI tool](https://download.goracle.io/ "Gora CLI tool downloads area") -
+application. Like all power user functionality, GNR is accessed via [Gora CLI tool](https://download.goracle.io/ "Gora CLI tool downloads area") -
 a self-contained command-line executable.
 
 ### Prerequisites
@@ -53,11 +53,13 @@ To become a Gora node operator, one should possess the following:
 - Access to a live Algorand node connected to the mainnet network. Gora node
   operators may use one of the free Algorand API service providers or,
   preferably, run their own Algorand nodes. The latter is beyond the scope of
-  this document and is better described in [Algorand's official guide](https://developer.algorand.org/docs/run-a-node/setup/install/).
+  this document, but is well-described in [Algorand's official guide](https://developer.algorand.org/docs/run-a-node/setup/install/).
 
 - A 64-bit x86 Linux host with [Docker](https://docker.io/ "Docker official website")
   installed or an [AWS](https://aws.amazon.com/ "AWS Official website") account.
-  Mac OS users can follow Linux instructions an their own risk.
+  Gora software is not thoroughly tested on Mac OS at this time, but some of its
+  users reported success following Linx instrucitons, so others are welcome to
+  follow them at their own risk.
 
 ### Getting Started
 
