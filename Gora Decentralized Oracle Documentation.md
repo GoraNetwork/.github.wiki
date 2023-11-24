@@ -20,35 +20,21 @@ you will find detailed documentation for each of these usage scenarios.
 
 ## Contents
 
- * [Gora token staking and delegation](#gora-token-staking-and-delegation)
- * [Running a Gora node](#running-a-gora-node)
-    * [Introduction](#introduction)
-    * [Prerequisites](#prerequisites)
-    * [Getting Started](#getting-started)
-       * [1) Install the required software](#1-install-the-required-software)
-       * [2) Initialize your installation](#2-initialize-your-installation)
-       * [3a) Start Gora Node on any Docker-enabled host](#3a-start-gora-node-on-any-docker-enabled-host)
-       * [3b) Start Gora Node on AWS](#3b-start-gora-node-on-aws)
-       * [4) Stop Gora node](#4-stop-gora-node)
-    * [Updating Gora Software](#updating-gora-software)
-    * [Background information](#background-information)
-       * [Gora Algorand accounts](#gora-algorand-accounts)
-       * [Gora config file](#gora-config-file)
- * [Developing applications with Gora](#developing-applications-with-gora)
-    * [Requesting oracle data](#requesting-oracle-data)
-       * [Encoding request specification](#encoding-request-specification)
-          * [Request type #1 - for predefined oracle sources](#request-type-1---for-predefined-oracle-sources)
-             * [Parametrized oracle sources](#parametrized-oracle-sources)
-          * [Request type #2 - general URL requests](#request-type-2---general-url-requests)
-             * [Third-party authentication](#third-party-authentication)
-             * [Data extraction expressions](#data-extraction-expressions)
-          * [Request type #3 - off-chain computation](#request-type-3---off-chain-computation)
-          * [Multi-value requests and responses](#multi-value-requests-and-responses)
-          * [Rounding numeric response values](#rounding-numeric-response-values)
-          * [Example: generating an oracle request spec in Javascript](#example-generating-an-oracle-request-spec-in-javascript)
-       * [Decoding request responses](#decoding-request-responses)
-          * [Result error codes](#result-error-codes)
-          * [Numeric oracle return values](#numeric-oracle-return-values)
+Table of Contents
+=================
+
+   * [About Gora](#about-gora)
+   * [Contents](#contents)
+   * [Gora token staking and delegation](#gora-token-staking-and-delegation)
+   * [Running a Gora node](#running-a-gora-node)
+      * [Introduction](#introduction)
+      * [Prerequisites](#prerequisites)
+      * [Getting Started](#getting-started)
+      * [Updating Gora Software](#updating-gora-software)
+      * [Gora node configuration](#gora-node-configuration)
+   * [Developing applications with Gora](#developing-applications-with-gora)
+      * [Requesting oracle data](#requesting-oracle-data)
+      * [Decoding request responses](#decoding-request-responses)
 
 ## Gora token staking and delegation
 
@@ -145,9 +131,9 @@ participation account address using your Algorand wallet.*
 
 Before continuing, make sure that you have installed Docker and *added yourself
 to the `docker` group* on your host. To start your node, execute: `./goracle
-docker-start`.  When run for the first time, it will pull docker image from the
-registry. Then the node is launched, it will start logging its progress to
-standard output, e.g.:
+docker-start`.  When run for the first time, it will pull GNR docker image from
+Gora docker registry. When the node is be launched, it will start logging its
+progress to standard output, e.g.:
 
 ```
 2023-03-30T14:20:45.540Z INFO  Starting Gora Node Runner
