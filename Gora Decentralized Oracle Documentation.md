@@ -7,7 +7,7 @@ high-quality providers, querying and extracting data from any public URL,
 calling online APIs or running arbitrary code without the limitations of
 on-chain execution is all made possible by Gora. To maintain security and
 trust, Gora relies on decentralization. A network of independent Gora nodes
-executes requested operations in parallel and verifies the outcome through a
+executes requested operations in parallel and certifies the outcome through a
 consensus procedure based on the same principles as Algorand itself.
 
 Customers interact with Gora in one of the three roles: investor, node operator
@@ -97,7 +97,7 @@ To become a Gora node operator, one should possess the following:
 
 ### Getting Started
 
-#### 1) Install the required software
+#### 1) Install required software
 
   * Install [Docker](https://docs.docker.com/get-docker/ "Docker official installation documentation")
     engine if you want to run your node locally, or [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html "AWS CLI getting started guide")
@@ -125,16 +125,16 @@ This makes such software a high-priority target for hackers, which is neither in
 Gora's interest nor yours.* **No support** *will be provided for such usage
 scenarios.*
 
-*You should be able to run Gora software as a normal user with no additional
-setup. If you run into a permissions issue,* **do NOT use `sudo`** *to force your
-way through. If the error is docker-related, make sure you have added yourself
-to the `docker` user group. If adding priveleges to your normal user is
-undesirable, create a new user `gora` with `useradd` command, give it the
-necessary permissions and perform all operations as them.*
+*If you run into a permissions issue,* **do NOT use `sudo`** *to force your way
+through. For docker-related erros, make sure you have added yourself to `docker`
+user group. When adding priveleges to your normal user account is undesirable,
+create a new user `gora` with `useradd` command, give it the necessary
+permissions and perform all Gora-related operations as that user.*
 
-To start the process, run `./gora init`. You will be guided through the steps
-with text prompts and messages. You can abort the process at any time by pressing
-`Ctrl-C`. To start over, rename or delete the produced config file `~/.gora`.
+To kick off the initialization process, run `./gora init`. You will be guided
+through the steps with text prompts and messages. You can abort the process at
+any time by pressing `Ctrl-C`. To start over, rename or delete the produced
+config file `~/.gora`.
 
 *Make sure that your participation account balance is at least* **10 ALGOs***.
 *It should have received them during initialization via Gora web app that the
@@ -226,14 +226,19 @@ Gora Node Runner is distributed as a docker image, so it will be automatically
 updated whenever your Gora node is started. To ensure that you are running the
 latest version, simply stop and start your node again.
 
-### Background information
+### Gora node configuration
 
-#### Gora Algorand accounts
+A Gora node configuration is defined by the Algorand accounts it is linked to as
+well as customizations via configuration variable settings. These are set during
+the initialization process above and do not have to change. An overview is
+however given below for troubleshooting or developer customization purposes.
+
+#### Algorand accounts
 
 To ensure security of operator's staked assets, a Gora node uses not one, but
 two Algorand accounts:
 
-* *Main account* stakes operator's GORA tokens and receives rewards earned by
+* *Main account* stakes operator's Gora tokens and receives rewards earned by
   the node. Its private key is never exposed to the node sofware.
 
 * *Participation account* is created specifically for the use by Gora node
@@ -242,15 +247,15 @@ two Algorand accounts:
   amount accrued since the last time rewards were claimed.
 
 This keeps staked tokens and most of the rewards safe in the unlikely case that
-your Node Runner instance is compromised.
+your GNR instance is compromised.
 
-#### Gora config file
+#### Local config file
 
-Gora config file contains settings specific for your Gora node in JSON
-format. When deploying a node to the cloud or launching it locally, Gora CLI
-tool reads this file and passes its contents to the Node Runner via Docker
-container environment settings. The default location of Gora config file is
-`~/.gora`. It should contain at least the following settings:
+Gora config file contains settings specific to your Gora node in JSON format.
+When deploying a node to the cloud or launching it locally, Gora CLI tool reads
+this file and passes its contents to the Node Runner via Docker container
+environment settings. The default location of Gora config file is `~/.gora`. It
+should contain at least the following settings:
 
 ```
 {
@@ -287,6 +292,37 @@ instead requires the following setting:
 **Important!** *Config file access permissions must be set to deny all access to
 anyone but the owner. On Linux, this is done by running: `chmod 0600 ~/.gora`.
 To protect your account, Gora CLI tool will fail to work otherwise.*
+
+#### How active configuration is determined
+
+GNR is a Docker application that must be able to run in cloud environments.
+At the same time, it needs to be easily configurable from a node operator's
+local host without needing additional complex or priveledged setup. Hence,
+node configuration and GNR management is handled by Gora CLI tool.
+
+**Important!** *Despite being a Docker app, GNR is not designed to be started
+without Gora CLI tool*
+
+The CLI tool takes the following steps to arrive
+at an active config:
+
+ * Start with the default configuration. It contains core settings built into
+   CLI tool executable and is not accessible to the end user.
+
+ * Read config file specified in `GORACLE_CONFIG_FILE` environment variable.
+   File names with no path information are taken to be in home directory,
+   relative paths are resolved with respect to current directory. If this
+   variable is unset, value of `~/.gora` is assumed.  Result is deep-merged over
+   default configuration. If `GORACLE_CONFIG_FILE` variable is set, but empty,
+   nothing is done at this step.
+
+ * Read JSON contained in `GORACLE_CONFIG` environment variable and deep-merge
+   it over output of the previous step to create active config. If this variable
+   is undefined or empty, previous output becomes the active config.
+
+GNR itself follows the same process inside its docker container. But since the
+docker image contains no config files, it takes all its config from
+`GORACLE_CONFIG` variable that is set and handed over by the CLI tool.
 
 ## Developing applications with Gora
 
