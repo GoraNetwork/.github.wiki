@@ -23,8 +23,6 @@ you will find detailed documentation for each of these usage scenarios.
 Table of Contents
 =================
 
-   * [About Gora](#about-gora)
-   * [Contents](#contents)
    * [Gora token staking and delegation](#gora-token-staking-and-delegation)
    * [Running a Gora node](#running-a-gora-node)
       * [Introduction](#introduction)
@@ -321,21 +319,30 @@ Gora from JavaScript, read on.
 
 ### Requesting oracle data
 
-Oracle requests are made by calling `request` method of the main Gora smart
+Gora requests are made by calling `request` method of the main Gora smart
 contract. This contract's application ID is a part of Gora network
 configuration and can be found using `info` command of the Gora CLI tool.
+For example (with irrelevant output removed):
+```
+$ ./gora info
+...
+Main app ID: 439550742
+...
+$
+```
 
 The `request` method accepts following arguments:
 
- * `spec` - request specification; serialized data structure, describing the
-    request. Its format depends on the request type and is explained in the next
-    section.
- * `type` - integer ID of the request type; the type determines encoding of the
-   `spec` field.
- * `dest_app` - Algorand application ID of the smart contract that will be
-   called to return oracle response.
- * `dest_method` - Name of the method to call in the smart contract specified
-   by `dest_id`.
+|Name        |ABI Type |Description
+|------------|---------|-------------------------------|
+|request_args|byte[]|includes source ID and source args|
+|destination|byte[]|includes app ID and method signature|
+|type|uint64|request type|
+|key|byte[]|request key, this is used to access the request box, the box will be named Sha512_256(Concat(<REQUSTER_ADDR>, <KEY>))|
+|app_refs|uint64[]|list of app references to pass through to destination|
+|asset_refs|uint64[]|list of asset references to pass through to destination,|
+|account_refs|address[]|list of account references to pass through to destination|
+|box_refs|(byte[],uint64)[]|list of box references to pass through to destination|
 
 #### Encoding request specification
 
