@@ -113,7 +113,7 @@ To become a Gora node operator, one should possess the following:
 
 Initialization of a new Gora node involves the following key steps:
 
-  * Creating your Gora *participation account* on Algorand
+  * Creating your Gora *participation account* on Algorand.
   * Initializing it by linking it to your main Algorand account and supplying
     it with Gora tokens and Algo.
   * Creating a Gora config file `~/.gora` with the info on these accounts as
@@ -126,28 +126,29 @@ Gora's interest nor yours.* **No support** *will be provided for such usage
 scenarios.*
 
 *If you run into a permissions issue,* **do NOT use `sudo`** *to force your way
-through. For docker-related erros, make sure you have added yourself to `docker`
+through. For docker-related errors, make sure you have added yourself to `docker`
 user group. When adding priveleges to your normal user account is undesirable,
 create a new user `gora` with `useradd` command, give it the necessary
 permissions and perform all Gora-related operations as that user.*
 
 To kick off the initialization process, run `./gora init`. You will be guided
-through the steps with text prompts and messages. You can abort the process at
-any time by pressing `Ctrl-C`. To start over, rename or delete the produced
-config file `~/.gora`.
+through the steps with prompts and messages. You can abort the process at any
+time by pressing `Ctrl-C`. To start over, rename or delete the produced config
+file `~/.gora`.
 
-*Make sure that your participation account balance is at least* **10 ALGOs***.
+*Make sure that your participation account balance is at least* **10 ALGOs**.
 *It should have received them during initialization via Gora web app that the
 above process pointed you to. If it has not, simply send 10 ALGOs to the
 participation account address using your Algorand wallet.*
 
-#### 3a) Start Gora Node on any Docker-enabled host
+#### 3a) Start your Gora node locally
 
 Before continuing, make sure that you have installed Docker and *added yourself
 to the `docker` group* on your host. To start your node, execute: `./goracle
 docker-start`.  When run for the first time, it will pull docker image from the
-registry. Then Node Runner will be launched, logging its messages to standard
-output, e.g.:
+registry. Then the node is launched, it will start logging its progress to
+standard output, e.g.:
+
 ```
 2023-03-30T14:20:45.540Z INFO  Starting Gora Node Runner
 2023-03-30T14:20:45.733Z INFO  Version: "1.0.18"
@@ -167,14 +168,15 @@ output, e.g.:
 2023-03-30T14:20:47.343Z INFO  Waiting for next oracle request
 ....
 ```
-To make it switch into background upon startup, add `--background` to the command.
-To quickly check instance status, use `goracle docker-status`. To inspect instance's
-logs, use docker log command, e.g.: `docker logs -fn 100 goracle-nr`.
+To make the node switch into background upon startup, add `--background` to the
+command.  To quickly check instance status, use `goracle docker-status`. To
+inspect instance's logs, use docker log command, e.g.: `docker logs -fn 100
+goracle-nr`.
 
 #### 3b) Start Gora Node on AWS
 
 *AWS functionality is currently* **experimental**, *new users are encouraged to
-skip un their node locally*. *If you are willing to try running on AWS, execute*
+run their nodes locally*. *If you are willing to try running on AWS, execute*
 `export GORACLE_EXPERIMENTAL_MODE=1` *and proceed with caution.*
 
 Running your Gora node on AWS is a lower maintenance, albeit somewhat less
@@ -220,11 +222,10 @@ AWS-deployed Node Runner instance, execute: `./gora aws-stop`.
 
 Gora CLI tool is updated with `gora update` command. It checks whether there is
 a more recent version than the one being run, and if so, offers to upgrade it by
-downloading and replacing `gora` binary. Current binary will be backed up.
-
-Gora Node Runner is distributed as a docker image, so it will be automatically
-updated whenever your Gora node is started. To ensure that you are running the
-latest version, simply stop and start your node again.
+downloading and replacing `gora` binary. Current binary will be backed up.  GNR
+is distributed as a docker image, so it will be automatically updated whenever
+your Gora node is started. To ensure that you are running the latest version,
+simply stop and start your node again.
 
 ### Gora node configuration
 
@@ -235,16 +236,16 @@ however given below for troubleshooting or developer customization purposes.
 
 #### Algorand accounts
 
-To ensure security of operator's staked assets, a Gora node uses not one, but
-two Algorand accounts:
+To ensure security of operator's staked assets, Gora uses not one, but two
+Algorand accounts:
 
 * *Main account* stakes operator's Gora tokens and receives rewards earned by
-  the node. Its private key is never exposed to the node sofware.
+  the node. Its private key is never exposed to Gora.
 
-* *Participation account* is created specifically for the use by Gora node
-  and linked to the main account with a record the blockchain. Participation
-  account has no access to operator's stake or rewards, except the small
-  amount accrued since the last time rewards were claimed.
+* *Participation account* is created specifically for the use by Gora node and
+  linked to the main account with a record on the blockchain. Participation
+  account has no access to operator's stake or rewards, except a small amount
+  accrued since the last time rewards were claimed.
 
 This keeps staked tokens and most of the rewards safe in the unlikely case that
 your GNR instance is compromised.
@@ -252,10 +253,10 @@ your GNR instance is compromised.
 #### Local config file
 
 Gora config file contains settings specific to your Gora node in JSON format.
-When deploying a node to the cloud or launching it locally, Gora CLI tool reads
-this file and passes its contents to the Node Runner via Docker container
-environment settings. The default location of Gora config file is `~/.gora`. It
-should contain at least the following settings:
+When deploying a node to cloud or launching it locally, Gora CLI tool reads this
+file and passes its contents to GNR via Docker container environment settings.
+The default location of Gora config file is `~/.gora`. It should contain at
+least the following settings:
 
 ```
 {
@@ -276,7 +277,7 @@ contain the protocol prefix as well as port number, e.g.: "http://example.com:40
 When using standard Algorand node token-based authentication with the default token
 value of `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`,
 nothing needs to be added. To set a custom authentication token, under the
-`"blockchain"` subtree, add:
+`"blockchain"` subtree add:
 
 ```
     "token": "<your Algorand node access token>",
@@ -326,12 +327,11 @@ docker image contains no config files, it takes all its config from
 
 ## Developing applications with Gora
 
-This document describes the API for making Gora oracle requests and receiving
-responses. It is intended to be definitive source for Gora Node Runner software
-behavior. The focus is on being complete, current and application-agnostic.
-
-For getting started with Gora in smart contracts, developers are advised to use
-Gora-provided AlgoKit application template.
+Customer applications interact with Gora via smart contract calls. For a quick
+hands-on introduction to using Gora from your smart contracts, please see Gora
+[Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start)
+GitHub repository. For a complete reference and instructions on calling
+Gora from JavaScript, read on.
 
 ### Requesting oracle data
 
