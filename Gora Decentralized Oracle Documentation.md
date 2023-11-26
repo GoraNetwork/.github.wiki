@@ -474,25 +474,57 @@ following structure:
 
 `spec_type` value determines what is contained in `exec_spec` as follows:
 
- * `0` - executable body verbatim
+ * `0` - executable body itself
  * `1` - 8-byte app ID followed by box name for reading from on-chain box storage
  * `2` - URL to fetch the executable from
 
-To get a grasp of Gora Off-Chain API and execution model, consider the example
-program: `off_chain_example.cpp`. It is supposed to be compiled with [Clang](https://clang.llvm.org/):
+To get a grasp of Gora Off-Chain API and execution model, start with this example
+program: [`example_off_chain_basic.c`](https://github.com/GoraNetwork/developer-quick-start/blob/main/example_off_chain_basic.c "Basic off-chain example C program").
+It returns the phrase "Hello world!" as an oracle value and is self-explanatory.
+To compile it, install [Clang](https://clang.llvm.org/) C compiler version 12 or newer
+and run:
 ```
-clang off_chain_example.c -Os --target=wasm32-unknown-unknown-wasm -c -o off_chain_example.wasm
+clang example_off_chain_basic -Os --target=wasm32-unknown-unknown-wasm -c -o example_off_chain_basic.wasm
 ```
 
-Working around Web Assembly's inability to make asynchronous calls, Gora
-off-chain programs are executed in *steps*. A *step* starts when the program's
-*main function* is called by the Node Runner and ends when it returns. During a
-*step*, the program can schedule HTTP requests. They are executed after the step
-and resulting data is made available to the program during the next step. The
-main function can access this and other node-provided data such as the number of
-step currently executing via the structure passed to it as `goraCtx` argument.
-The program signals to the Node Runner whether it wants to execute another step
-or terminate with the main function return value.
+For a more advanced example, featuring URL requests and asynchronous operations,
+see: [`example_off_chain_multi_step.c`](https://github.com/GoraNetwork/developer-quick-start/blob/main/example_off_chain_multi_step.c "Advanced multi-step off-chain example C program")
+
+This program does useful work and is extensively commented. It takes a British
+postcode as a parameter, queries two data sources, building their URLs
+dynamically, and returns current air temperature in the area of said postcode.
+This requires two data-retrival operations: getting postcode geographical
+coordinates and querying current weather at them.
+
+
+Because of certain limitations of Web Assembly, programs cannot efficiently
+pause while waiting to receive data from extrnal sources such as URLs.  To work
+around that, Gora off-chain programs are run in *steps*. Steps are essentially
+repeated executions of the program with a shared context that includes current
+execution number. A *step* starts when the program's *main function* is called
+by the executing node and ends when it returns.
+
+During a step, the program can schedule HTTP(S) requests, possibly using URL
+templates that it can fill at run time. When the step ends, these requests are
+executed by the Gora node and on their completion, the next step commences. The
+program can access request results as well as other node-provided data such as
+the number of step currently executing via data structure passed to it as an
+argument.
+
+Finishing a step, the program always returns a value which tells the Gora node
+what to do next: execute another step, finish successfully or terminate with a
+specific error code. For the list of valid return values, see `gora_off_chain.h`
+header file.
+
+To compile this example program, run:
+```
+clang example_off_chain_multi_step.c -Os --target=wasm32-unknown-unknown-wasm -c -o example_off_chain_multi_step.wasm
+```
+
+To execute the compiled binary using Gora CLI and default test destination app, run:
+```
+gora request --off-chain ./off_chain_example.wasm --arg sm14hp
+```
 
 ##### Multi-value requests and responses
 
