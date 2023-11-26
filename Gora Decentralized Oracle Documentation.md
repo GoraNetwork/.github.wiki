@@ -267,13 +267,6 @@ nothing needs to be added. To set a custom authentication token, under the
     "token": "<your Algorand node access token>",
 ```
 
-Connecting to [Purestake](https://www.purestake.com/technology/algorand-api/ "Purestake Algorand API service")
-instead requires the following setting:
-
-```
-    "authKey": "<Your Purestake access key>",
-```
-
 **Important!** *Config file access permissions must be set to deny all access to
 anyone but the owner. On Linux, this is done by running: `chmod 0600 ~/.gora`.
 To protect your account, Gora CLI tool will fail to work otherwise.*
