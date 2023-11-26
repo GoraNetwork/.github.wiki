@@ -513,7 +513,8 @@ argument.
 
 Finishing a step, the program always returns a value which tells the Gora node
 what to do next: execute another step, finish successfully or terminate with a
-specific error code. For the list of valid return values, see `gora_off_chain.h`
+specific error code. For the list of valid return values, see
+[`gora_off_chain.h`](https://github.com/GoraNetwork/developer-quick-start/blob/main/gora_off_chain.h)
 header file.
 
 To compile this example program, run:
@@ -529,7 +530,7 @@ gora request --off-chain ./off_chain_example.wasm --arg sm14hp
 ##### Multi-value requests and responses
 
 This feature allows requests of type 1 and 2 to fetch multiple pieces of data
-from the same source response. Normally, `valuePath` property contains a single
+from the same source response. Normally, `value_path` property contains a single
 expression, so just one value is returned by an oracle request. To return
 multiple values, it is possible to specify multiple expressions separated by tab
 character. For example: `$.date\t$.time\t$.details.name`. Since an oracle return
@@ -560,7 +561,14 @@ affect the fractional part of the rounded number, all integer digits are always
 preserved. For example, if rounding parameter is set to "7", the number 123890.7251
 will be rounded to 123890.7, but the number 98765430 will remain unaffected.
 
-##### Example: generating an oracle request spec in Javascript
+#### Generating Oracle requests and decoding responses off-chain
+
+While Gora's main purpose is to interact with smart contracts, it is sometimes
+desirable to access its functionality from normal Linux software. Examples
+below will be given in JavaScript, but they can be adapted to any language
+supported by the Algorand API, such as Python or Go.
+
+##### Example: generating an oracle request spec
 
 We start by building the request spec ABI type to encode our request. It can
 be accomplished in a single call, but will be done in steps here for clarity:
