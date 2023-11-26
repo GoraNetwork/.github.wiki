@@ -307,8 +307,8 @@ docker image contains no config files, it takes all its config from
 Customer applications interact with Gora via smart contract calls. For a quick
 hands-on introduction to using Gora from your smart contracts, please see Gora
 [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start)
-GitHub repository. For a complete reference and instructions on calling
-Gora from JavaScript, read on.
+GitHub repository. For a complete reference and instructions on calling Gora
+from JavaScript, read on.
 
 ### Requesting oracle data
 
@@ -326,37 +326,46 @@ $
 
 The `request` method accepts following arguments:
 
-|Name        |ABI Type |Description
-|------------|---------|-------------------------------|
-|request_args|byte[]|includes source ID and source args|
-|destination|byte[]|includes app ID and method signature|
-|type|uint64|request type|
-|key|byte[]|request key, this is used to access the request box, the box will be named Sha512_256(Concat(<REQUSTER_ADDR>, <KEY>))|
-|app_refs|uint64[]|list of app references to pass through to destination|
-|asset_refs|uint64[]|list of asset references to pass through to destination,|
-|account_refs|address[]|list of account references to pass through to destination|
-|box_refs|(byte[],uint64)[]|list of box references to pass through to destination|
+|Name        |ABI Type         |Description
+|------------|-----------------|------------------------------------|
+|request_args|byte[]           |Encoded request specification       |
+|destination |byte[]           |Encoded destination call specificaiton|
+|type        |uint64           |Request type ID|
+|key         |byte[]           |Unique request key|
+|app_refs    |uint64[]         |app references to pass through to destination|
+|asset_refs  |uint64[]         |asset references to pass through to destination|
+|account_refs|address[]        |account references to pass through to destination|
+|box_refs    |(byte[],uint64)[]|box references to pass through to destination|
 
 #### Encoding request specification
 
-Request specification (spec) is defined and encoded as an [Algorand ABI type](https://arc.algorand.foundation/ARCs/arc-0004 "Algorand ABI specification").
-It is a structured type that holds properties of the request. Its structure
-depends on the request type which is specfied by the numeric `type` field.
-Currently there are two request types that both defined as ABI tuples with the
-following structure:
+A request specification is an instance of a structured [Algorand ABI type](https://arc.algorand.foundation/ARCs/arc-0004 "Algorand ABI specification").
+The exact ABI type depends on the type of oracle request being specified, but it
+is always supplied to the request method encoded as a byte string. This allows
+Gora to add new request types without changing its smart contracts.
 
- * `tuple(sourceSpec[], aggregation, userData)`
+Currently Gora supports three request types:
+
+ * Type #1 - classic requests, querying sources pre-defined by Gora
+ * Type #2 - general URL requests, for arbitrary URLs and advanced data extraction methods
+ * Type #3 - off-chain computation requests
+
+At the highest level of Algorand ABI type definition, all of these types are
+have the following structure: 
+
+`tuple(sourceSpec[], aggregation, userData)`.
 
 Where:
 
  * `sourceSpec[]` - array of source specifications
- * `aggregation: uint32` - numeric ID of the aggegation method used for the request
+ * `aggregation: uint32` - numeric ID of results aggegation method
  * `userData: byte[]` - any data to attach to request and its response
 
-A a source specification describes oracle sources queried in the request. It is
-an ABI tuple, its format depends on the request type and is described below.
+A a source specification is also a structured Algorand ABI type instance and
+describes an oracle source query. The exact ABI type depends on the request type
+and is described below.
 
-##### Request type #1 - for predefined oracle sources
+##### Request type #1 - classic requests
 
 This is the original Gora request type which relies on oracle source definitions
 bundled with the Node Runner software. Source specifications for requests of this
