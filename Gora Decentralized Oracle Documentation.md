@@ -326,16 +326,16 @@ $
 
 The `request` method accepts following arguments:
 
-|Name        |ABI Type         |Description
-|------------|-----------------|------------------------------------|
-|request_args|byte[]           |Encoded request specification       |
-|destination |byte[]           |Encoded destination call specificaiton|
-|type        |uint64           |Request type ID|
-|key         |byte[]           |Unique request key|
-|app_refs    |uint64[]         |app references to pass through to destination|
-|asset_refs  |uint64[]         |asset references to pass through to destination|
-|account_refs|address[]        |account references to pass through to destination|
-|box_refs    |(byte[],uint64)[]|box references to pass through to destination|
+|Name          |ABI Type           |Description
+|--------------|-------------------|--------------------------------------|
+|`request_args`|`byte[]`           |Encoded request specification         |
+|`destination `|`byte[]`           |Encoded destination call specificaiton|
+|`type        `|`uint64`           |Request type ID|
+|`key         `|`byte[]`           |Unique request key|
+|`app_refs    `|`uint64[]`         |app references to pass through to destination|
+|`asset_refs  `|`uint64[]`         |asset references to pass through to destination|
+|`account_refs`|`address[]`        |account references to pass through to destination|
+|`box_refs    `|`(byte[],uint64)[]`|box references to pass through to destination|
 
 #### Encoding request specification
 
@@ -372,9 +372,11 @@ This is the original Gora request type which relies on oracle source definitions
 bundled with GNR. Source specifications for requests of this type contain the
 following fields:
 
- * `source_id: uint32` - numeric id of an oracle source
- * `source_args[]` - array of `byte[]` strings, positional arguments to the source
- * `max_age: uint32` - maximum age of source data in seconds to be considered valid
+|Name         |ABI Type         |Description
+|-------------|-----------------|------------------------------------|
+|`source_id`  |`uint32`         |numeric id of an oracle source      |
+|`source_args`|`byte[][]`       |positional arguments to the source  |
+|`max_age`    |`uint32`         |maximum age of source data in seconds to be considered valid |
 
 ###### Parametrized sources
 
@@ -402,18 +404,20 @@ sources and allows authentication via third party without compromising
 decentralization. Source specifications for requests of this type contain the
 following fields:
 
- * `url: byte[]` - source URL to query
- * `auth_Url: byte[]` - authenticator URL
- * `value_expr: byte[]` - expression to extract value from response
- * `timestamp_expr: byte[]` - expression to extract timestamp from response
- * `max_age: uint32` - maximum age of data in seconds  to be considered valid
- * `value_type: uint8`  - return value type: `0` - string, `1` - number
- * `round_to: uint8`  - number of digits to round numeric value to
- * `gateway_url: byte[]` - gateway url (not for general use)
- * `reserved_0: byte[]` - reserved for future use
- * `reserved_1: byte[]` - reserved for future use
- * `reserved_2: uint32` - reserved for future use
- * `reserved_3: uint32` - reserved for future use
+|Name             |ABI Type |Description
+|-----------------|---------|------------------------------------|
+|`url`            |`byte[]` |source URL to query
+|`auth_Url`       |`byte[]` |authenticator URL
+|`value_expr`     |`byte[]` |expression to extract value from response
+|`timestamp_expr` |`byte[]` |expression to extract timestamp from response
+|`max_age`        |`uint32` |maximum age of data in seconds  to be considered valid
+|`value_type`     |`uint8`  |return value type: `0` for string, `1` for number
+|`round_to`       |`uint8`  |number of digits to round result to (`0` for no rounding)
+|`gateway_url`    |`byte[]` |gateway url (not for general use)
+|`reserved_0`     |`byte[]` |reserved for future use
+|`reserved_1`     |`byte[]` |reserved for future use
+|`reserved_2`     |`uint32` |reserved for future use
+|`reserved_3`     |`uint32` |reserved for future use
 
 ###### Third-party authentication
 
@@ -446,29 +450,33 @@ types are supported:
 For use cases that require even more flexibility, Gora supports oracle requests
 that execute user-supplied [Web Assembly](https://webassembly.org/) code. The
 code is executed off-chain by Gora network nodes and is subject to resource
-limits. Request specification ABI type for this kind of request has the
+limits.
+
+To make use of this feature the developer must write their program using Gora
+Off-Chain API in any language that compiles to Web Assembly. Compiled binary is
+then made available to Gora network nodes in one of the three ways: verbatim as
+a request parameter (for small programs), in on-chain box storage or as a
+download at a public URL.
+
+Request specification ABI type for this kind of request has the
 following structure:
 
- * `execType: uint32` - executable type (`0`- binary WASM, `1`- same, but gzipped)
- * `apiVersion: uint32` Gora API version the executable is written for
- * `execBody: byte[]` - executable body
- * `user_data: byte[]` - user-supplied data, passed to destination app as is
- * `reserved0: uint32` - reserved for future use
- * `reserved1: uint32` - reserved for future use
- * `reserved2: byte[]` - reserved for future use
- * `reserved3: byte[]` - reserved for future use
+|Name         |ABI Type    |Description
+|-------------|------------|------------------------------------|
+|`api_version`|`uint32`    | minimum off-chain API version required
+|`spec_type`  |`uint8`     | how executable is  specified (see below)
+|`exec_spec`  |`bytes[]`   | executable specification
+|`exec_args`  |`bytes[][]` | positional arguments to the executable
+|`reserved_0` |`bytes[]`   | reserved for future use
+|`reserved_1` |`bytes[]`   | reserved for future use
+|`reserved_2` |`uint32`    | reserved for future use
+|`reserved_3` |`uint32`    | reserved for future use
 
-To make use of this feature the developer must:
+`spec_type` value determines what is contained in `exec_spec` as follows:
 
- * Write their program using Gora Off-Chain API and any language that compiles
-   to Web Assembly.
- * Compress the resulting `.wasm` binary with `gzip` utility (optional).
- * Populate `execBody` request specification field with the result of the
-   above and make oracle request the usual way by calling Gora main smart contract.
-
-Executable size is currently limited by maximum size of Algorand smart contract
-arguments to something under 2KB, depending on other arguments of the request
-smart contract call.
+ * `0` - executable body verbatim
+ * `1` - 8-byte app ID followed by box name for reading from on-chain box storage
+ * `2` - URL to fetch the executable from
 
 To get a grasp of Gora Off-Chain API and execution model, consider the example
 program: `off_chain_example.cpp`. It is supposed to be compiled with [Clang](https://clang.llvm.org/):
