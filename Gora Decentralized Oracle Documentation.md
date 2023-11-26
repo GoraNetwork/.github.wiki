@@ -346,91 +346,92 @@ Gora to add new request types without changing its smart contracts.
 
 Currently Gora supports three request types:
 
- * Type #1 - classic requests, querying sources pre-defined by Gora
+ * Type #1 - classic requests, querying sources predefined by Gora
  * Type #2 - general URL requests, for arbitrary URLs and advanced data extraction methods
  * Type #3 - off-chain computation requests
 
-At the highest level of Algorand ABI type definition, all of these types are
-have the following structure: 
+At the highest level of Algorand ABI type definition, all of these types have
+the following structure:
 
-`tuple(sourceSpec[], aggregation, userData)`.
+`tuple(source_spec[], aggregation, user_data)`.
 
 Where:
 
- * `sourceSpec[]` - array of source specifications
- * `aggregation: uint32` - numeric ID of results aggegation method
- * `userData: byte[]` - any data to attach to request and its response
+ * `source_spec[]` - array of source specifications. A single oracle request can query multiple sources.
+ * `aggregation: uint32` - how results from the sources are aggregated
+   (`0` - no aggregation, `1` - maximum, `2` - minimum, `3` - average).
+ * `user_data: byte[]` - any user-supplied data to attach to request and its response
 
-A a source specification is also a structured Algorand ABI type instance and
-describes an oracle source query. The exact ABI type depends on the request type
-and is described below.
+A a source specification is a structured Algorand ABI type instance that
+describes an oracle source query.  Its exact ABI type depends on the request
+type and is described below.
 
 ##### Request type #1 - classic requests
 
 This is the original Gora request type which relies on oracle source definitions
-bundled with the Node Runner software. Source specifications for requests of this
-type contain the following fields:
+bundled with GNR. Source specifications for requests of this type contain the
+following fields:
 
- * `sourceId: uint32` - numeric ID of an oracle source
- * `sourceArgs[]` - array of `byte[]` strings, arguments to the source
- * `maxAge: uint32` - maximum age of source data in seconds to be considered valid
+ * `source_id: uint32` - numeric id of an oracle source
+ * `source_args[]` - array of `byte[]` strings, positional arguments to the source
+ * `max_age: uint32` - maximum age of source data in seconds to be considered valid
 
-###### Parametrized oracle sources
+###### Parametrized sources
 
-To add flexibility to requests of type #1, certain parameters of oracle source
-definitions can be specified at run time on per-request basis.
+To add flexibility to classic requests, certain source properties can be
+specified on per-query basis. 
 
 For example, if a source provides many pieces of data from the same endpoint, it
 is more convenient to let the requester specify the ones they want than to
 define a separate source for each. This is achieved by *parametrizing*
-`valuePath` property. Setting it to `##0` in the oracle source definition will
+`value_path` property. Setting it to `##0` in the oracle source definition will
 make Gora nodes take its value from 0'th argument of the request being
 served. Parameter placeholders can just as well be placed inside strings where
 they will be substituted, e.g. `http://example.com/##2&a=123`.
 
 The following oracle source definition properties can be parametrized: `url`,
-`valuePath`, `timestampPath`, `valueType`, `value`, `roundTo`, `gateway`.  The
-substituted values are always treated as strings. For example, when supplying a
-parameter to set `roundTo` field to `5`, string `"5"` must be used rather than
-the number.
+`value_path`, `timestamp_path`, `value_type`, `value`, `round_to`, `gateway`.
+*Substituted values are always treated as strings*. For example, when supplying a
+parameter to set `round_to` field to `5`, the string `"5"` must be used rather than
+numeric value of `5`.
 
 ##### Request type #2 - general URL requests
 
-This type of oracle request was introduced for additional flexibility and
-security. It does not depend on a pre-configured list of oracle sources and
-allows authentication via third party without compromising decentralization.
-Source specifications for requests of this type contain the following fields:
+This type of oracle request does not depend on a pre-configured list of oracle
+sources and allows authentication via third party without compromising
+decentralization. Source specifications for requests of this type contain the
+following fields:
 
  * `url: byte[]` - source URL to query
- * `authUrl: byte[]` - authenticator URL
- * `valueExpr: byte[]` - expression to extract value from response
- * `timestampExpr: byte[]` - expression to extract timestamp from response
- * `maxAge: uint32` - maximum age of data in seconds  to be considered valid
- * `valueType: uint8`  - return value type: `0` - string, `1` - number
- * `roundTo: uint8`  - number of digits to round numeric value to
- * `gatewayUrl: byte[]` - gateway URL (not for general use)
- * `reserved0: byte[]` - reserved for future use
- * `reserved1: byte[]` - reserved for future use
- * `reserved2: uint32` - reserved for future use
- * `reserved3: uint32` - reserved for future use
+ * `auth_Url: byte[]` - authenticator URL
+ * `value_expr: byte[]` - expression to extract value from response
+ * `timestamp_expr: byte[]` - expression to extract timestamp from response
+ * `max_age: uint32` - maximum age of data in seconds  to be considered valid
+ * `value_type: uint8`  - return value type: `0` - string, `1` - number
+ * `round_to: uint8`  - number of digits to round numeric value to
+ * `gateway_url: byte[]` - gateway url (not for general use)
+ * `reserved_0: byte[]` - reserved for future use
+ * `reserved_1: byte[]` - reserved for future use
+ * `reserved_2: uint32` - reserved for future use
+ * `reserved_3: uint32` - reserved for future use
 
 ###### Third-party authentication
 
-Requests of type 2 support using third party services to access sources that
+General URL requests support using third party services to access sources that
 require authentication. For example, a price data feeds provider may protect
 their paid endpoints by requiring an access key (password) in URLs. Since
 everything stored by the blockchain is public, authentication keys cannot be
 held by smart contracts or included in oracle requests. Node operators may
 configure their own access keys for some sources, but not in the general case.
 Third-party authentication services that issue one-time authentication keys on
-per-request basis are designed to fill that gap. When `authUrl` field in the
+per-request basis are designed to fill that gap. When `auth_url` field in the
 source specification is filled, Node Runner software will call this URL and
-receive a temporary auth key. The authenticator service will check that the
-node runner and the oracle request are both eligible to receive it.
+receive a temporary auth key. The authenticator service will check that the node
+runner and the oracle request are both eligible to receive it.
 
 ###### Data extraction expressions
 
-Expressions in `valueExpr` and `timestampExpr` fields follow the format:
+expressions in `value_expr` and `timestamp_expr` fields follow the format:
 `<type>:<expression>`, e.g. `jsonpath:$.data`. The following expression
 types are supported:
 
@@ -451,7 +452,7 @@ following structure:
  * `execType: uint32` - executable type (`0`- binary WASM, `1`- same, but gzipped)
  * `apiVersion: uint32` Gora API version the executable is written for
  * `execBody: byte[]` - executable body
- * `userData: byte[]` - user-supplied data, passed to destination app as is
+ * `user_data: byte[]` - user-supplied data, passed to destination app as is
  * `reserved0: uint32` - reserved for future use
  * `reserved1: uint32` - reserved for future use
  * `reserved2: byte[]` - reserved for future use
