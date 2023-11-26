@@ -32,6 +32,7 @@ Table of Contents
       * [Gora node configuration](#gora-node-configuration)
    * [Developing applications with Gora](#developing-applications-with-gora)
       * [Requesting oracle data](#requesting-oracle-data)
+      * [Generating Oracle requests and decoding responses off-chain](#generating-oracle-requests-and-decoding-responses-off-chain)
       * [Decoding request responses](#decoding-request-responses)
 
 ## Gora token staking and delegation
@@ -561,14 +562,12 @@ affect the fractional part of the rounded number, all integer digits are always
 preserved. For example, if rounding parameter is set to "7", the number 123890.7251
 will be rounded to 123890.7, but the number 98765430 will remain unaffected.
 
-#### Generating Oracle requests and decoding responses off-chain
+### Generating Oracle requests and decoding responses off-chain
 
 While Gora's main purpose is to interact with smart contracts, it is sometimes
 desirable to access its functionality from normal Linux software. Examples
 below will be given in JavaScript, but they can be adapted to any language
 supported by the Algorand API, such as Python or Go.
-
-##### Example: generating an oracle request spec
 
 We start by building the request spec ABI type to encode our request. It can
 be accomplished in a single call, but will be done in steps here for clarity:
@@ -619,7 +618,7 @@ const requestSpec = requestSpecType.encode([
 Done. The `requestSpec` variable can now be used for `spec` argument when calling
 the `request` method for Gora main smart contract.
 
-#### Decoding request responses
+### Decoding request responses
 
 Results of an oracle request are returned by calling `dest_method` method of the
 smart contract specified in `dest_id`. The method gets passed the following two
@@ -639,7 +638,7 @@ The `body` argument contains an ABI-encoded tuple of the following structure:
  * `uint64` - bit field with bits corresponding to the request sources;
    if n'th bit is set, the n'th source has failed to yield a valid value.
 
-##### Result error codes
+#### Result error codes
 
  * `0` - normal result.
  * `1` - result was truncated because it was over the allowed size. Result
@@ -650,7 +649,7 @@ Unless the numeric type has been explicitly specified for the return value, it
 will be encoded as a string. If value expression is a JSON path that matches
 an object, it will stringified, e.g. `'{ "date": "01-01-2020", "price": 123 }'`.
 
-##### Numeric oracle return values
+#### Numeric oracle return values
 
 When returned oracle value is a number, it is encoded into a 17-byte array.
 `0`'s byte encodes value type:
