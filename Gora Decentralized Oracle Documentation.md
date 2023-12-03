@@ -379,6 +379,10 @@ following fields:
 |`source_args`|`byte[][]`       |positional arguments to the source  |
 |`max_age`    |`uint32`         |maximum age of source data in seconds to be considered valid |
 
+Available sources and arguments applicable to them can be examined by running:
+`gora dev-sources`. The list of classic sources is defined by Gora is subject to
+extension in future releases.
+
 ###### Parametrized sources
 
 To add flexibility to classic requests, certain source properties can be
