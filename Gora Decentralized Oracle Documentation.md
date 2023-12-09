@@ -56,6 +56,8 @@ image. It can to run on any docker-enabled customer host or in Amazon cloud as a
 application. Like all power user functionality, GNR is accessed via [Gora CLI tool](https://download.goracle.io/ "Gora CLI tool downloads area") -
 a self-contained command-line executable.
 
+![Overview of Gora decentralized oracle structure](overview.png)
+
 ### Prerequisites
 
 To become a Gora node operator, one should possess the following:
