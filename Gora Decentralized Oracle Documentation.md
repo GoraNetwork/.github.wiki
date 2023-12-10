@@ -12,7 +12,7 @@ consensus procedure based on the same principles as Algorand itself.
 
 |**Gora structure and workflow overview**|
 |:--:|
-|<img src="overview.svg" width="600">|
+|<img src="overview.svg" width="500">|
 
 Customers interact with Gora in one of the three roles: investor, node operator
 and smart contract developer. An investor purchases Gora tokens and delegates
@@ -378,7 +378,7 @@ type and is described below.
 
 |**Gora oracle request types**|
 |:--:|
-|<img src="request_types.svg" width="800">|
+|<img src="request_types.svg?1702192962" width="800">|
 
 ##### Request type #1 - classic requests
 
