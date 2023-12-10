@@ -10,7 +10,7 @@ trust, Gora relies on decentralization. A network of independent Gora nodes
 executes requested operations in parallel and certifies the outcome through a
 consensus procedure based on the same principles as Algorand itself.
 
-![Overview of Gora decentralized oracle structure](overview.svg?1702189768)
+![Overview of Gora decentralized oracle structure](t.svg)
 
 Customers interact with Gora in one of the three roles: investor, node operator
 and smart contract developer. An investor purchases Gora tokens and delegates
