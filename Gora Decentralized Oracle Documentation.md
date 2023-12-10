@@ -12,7 +12,7 @@ consensus procedure based on the same principles as Algorand itself.
 
 |**Gora structure and workflow overview**|
 |:--:| 
-|<img src="t.svg" width="500">|
+|<img src="overview.svg" width="700">|
 
 Customers interact with Gora in one of the three roles: investor, node operator
 and smart contract developer. An investor purchases Gora tokens and delegates
