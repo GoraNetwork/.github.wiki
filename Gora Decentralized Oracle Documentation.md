@@ -476,6 +476,12 @@ then made available to Gora network nodes in one of the three ways: verbatim as
 a request parameter (for small programs), in on-chain box storage or as a
 download at a public URL.
 
+
+|**Gora off-chain computation workflow**|
+|:--:|
+|<img src="off_chain.svg" width="600">|
+
+
 Request specification ABI type for this kind of request has the
 following structure:
 
