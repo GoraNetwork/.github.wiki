@@ -11,7 +11,7 @@ executes requested operations in parallel and certifies the outcome through a
 consensus procedure based on the same principles as Algorand itself.
 
 |**Gora structure and workflow overview**|
-|:--:| 
+|:--:|
 |<img src="overview.svg" width="600">|
 
 Customers interact with Gora in one of the three roles: investor, node operator
@@ -61,7 +61,7 @@ application. Like all power user functionality, GNR is accessed via [Gora CLI to
 a self-contained command-line executable.
 
 |**Gora node operation workflow and options**|
-|:--:| 
+|:--:|
 |<img src="node_installation.svg" width="500">|
 
 
@@ -377,7 +377,7 @@ describes an oracle source query.  Its exact ABI type depends on the request
 type and is described below.
 
 |**Gora oracle request types**|
-|:--:| 
+|:--:|
 |<img src="request_types.svg" width="800">|
 
 ##### Request type #1 - classic requests
@@ -399,7 +399,7 @@ extension in future releases.
 ###### Parametrized sources
 
 To add flexibility to classic requests, certain source properties can be
-specified on per-query basis. 
+specified on per-query basis.
 
 For example, if a source provides many pieces of data from the same endpoint, it
 is more convenient to let the requester specify the ones they want than to
@@ -460,7 +460,7 @@ types are supported:
  * `jsonpath`: JSONPath expression, see: https://datatracker.ietf.org/doc/draft-ietf-jsonpath-base/
  * `xpath`: XPath expression, see: https://www.w3.org/TR/2017/REC-xpath-31-20170321/
  * `regex`: JavaScript regular expression, see: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
- * `substr`: substring specification, start and end offsets, e.g. `substr:4,11` 
+ * `substr`: substring specification, start and end offsets, e.g. `substr:4,11`
  * `bytes`: same as substr, but operates on bytes rather than characters
 
 ##### Request type #3 - off-chain computation
