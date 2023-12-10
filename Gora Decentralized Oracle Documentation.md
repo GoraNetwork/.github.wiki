@@ -10,7 +10,7 @@ trust, Gora relies on decentralization. A network of independent Gora nodes
 executes requested operations in parallel and certifies the outcome through a
 consensus procedure based on the same principles as Algorand itself.
 
-![Overview of Gora decentralized oracle structure](overview.png?v26-09-2018)
+![Overview of Gora decentralized oracle structure](overview.png?1702189209)
 
 Customers interact with Gora in one of the three roles: investor, node operator
 and smart contract developer. An investor purchases Gora tokens and delegates
@@ -52,7 +52,7 @@ It performs the following key tasks:
   * Processing of oracle requests by querying data sources or running off-chain code
   * Submission of results for consensus certification to Gora smart contracts
 
-![Running a Gora node](node_installation.png)
+![Running a Gora node](node_installation.png?1702189209)
 
 The GNR is distributed as a Linux-based [Docker](https://docker.io/ "Docker official website")
 image. It can to run on any docker-enabled customer host or in Amazon cloud as an
@@ -315,7 +315,7 @@ hands-on introduction to using Gora from your smart contracts, please see Gora
 GitHub repository. For a complete reference and instructions on calling Gora
 from JavaScript, read on.
 
-![Gora request types](request_types.png)
+![Gora request types](request_types.png?1702189209)
 
 ### Requesting oracle data
 
