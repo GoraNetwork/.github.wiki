@@ -54,7 +54,9 @@ It performs the following key tasks:
   * Processing of oracle requests by querying data sources or running off-chain code
   * Submission of results for consensus certification to Gora smart contracts
 
-![Running a Gora node](node_installation.png?1702189209)
+|**Running a Gora node**|
+|:--:| 
+|<img src="node_installation.svg" width="600">|
 
 The GNR is distributed as a Linux-based [Docker](https://docker.io/ "Docker official website")
 image. It can to run on any docker-enabled customer host or in Amazon cloud as an
