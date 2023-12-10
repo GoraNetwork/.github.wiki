@@ -62,7 +62,7 @@ a self-contained command-line executable.
 
 |**Gora node operation workflow and options**|
 |:--:|
-|<img src="node_installation.svg" width="500">|
+|<img src="node_installation.svg" width="400">|
 
 
 ### Prerequisites
@@ -479,7 +479,7 @@ download at a public URL.
 
 |**Gora off-chain computation workflow**|
 |:--:|
-|<img src="off_chain.svg" width="600">|
+|<img src="off_chain.svg" width="500">|
 
 
 Request specification ABI type for this kind of request has the
