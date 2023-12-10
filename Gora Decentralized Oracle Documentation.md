@@ -320,8 +320,6 @@ hands-on introduction to using Gora from your smart contracts, please see Gora
 GitHub repository. For a complete reference and instructions on calling Gora
 from JavaScript, read on.
 
-![Gora request types](request_types.png?1702189209)
-
 ### Requesting oracle data
 
 Gora requests are made by calling `request` method of the main Gora smart
@@ -377,6 +375,10 @@ Where:
 A a source specification is a structured Algorand ABI type instance that
 describes an oracle source query.  Its exact ABI type depends on the request
 type and is described below.
+
+|**Gora oracle request types**|
+|:--:| 
+|<img src="request_types.svg" width="800">|
 
 ##### Request type #1 - classic requests
 
