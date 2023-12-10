@@ -378,7 +378,7 @@ type and is described below.
 
 |**Gora oracle request types**|
 |:--:|
-|<img src="request_types.svg?1702192962" width="800">|
+|<img src="request_types_0.svg" width="800">|
 
 ##### Request type #1 - classic requests
 
