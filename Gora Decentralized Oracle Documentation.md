@@ -39,10 +39,6 @@ Table of Contents
       * [Generating Oracle requests and decoding responses off-chain](#generating-oracle-requests-and-decoding-responses-off-chain)
       * [Decoding request responses](#decoding-request-responses)
 
-## Gora token staking and delegation
-
-**TODO for the front-end and smart contract devs**
-
 ## Running a Gora node
 
 ### Introduction
@@ -685,3 +681,39 @@ as big endian uint64's.
 
 For example, `0x021000000000000000ff00000000000000` in memory order (first byte
 has 0 offset) decodes as `-16.255`
+
+## Troubleshooting your Gora applications
+
+Troubleshooting Gora applications begins with making oracle requests and looking
+at how they are handled in each processing phase. For that, we recommend using
+Gora CLI tool, a Gora observer node and [Algorand Dapp Flow](https://app.dappflow.org/)
+web app. The rest of this section will walk you through setting them up and using
+them to trace execution of a Gora request.
+
+### Observer node
+
+Find out Algorand address of the application from which you are making Gora
+requests. This can be done with [Algorand Dapp Flow Explorer](https://app.dappflow.org/explorer/home):
+enter your application ID into the search box and press Enter which should take
+you to application transactions page. The address should be displayed under
+"Application account" label.
+
+Now run CLI tool to find out Gora main smart contract ID:
+```
+$ gora info
+```
+You should get an output containing a string like:
+```
+Main app ID: 439550742
+```
+
+Now you can use Dapp Flow to check that oracle request calls are being made from
+your application to correct Gora smart contract. Try running your app, then search
+on Dapp Flow for transactions to Gora main app, There must be an application call
+transaction from your app address that it just made.
+
+Each Gora request has a unique ID that is the same as the ID of Algorand
+transaction that made this request. When trying to investigate a Gora problem,
+this is the first piece of informaiton you need to obtain.
+
+Developer functionality in Gora CLI tool is enabled via an environment variable:
