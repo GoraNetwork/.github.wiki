@@ -27,17 +27,21 @@ you will find detailed documentation for each of these usage scenarios.
 Table of Contents
 =================
 
-   * [Gora token staking and delegation](#gora-token-staking-and-delegation)
-   * [Running a Gora node](#running-a-gora-node)
-      * [Introduction](#introduction)
-      * [Prerequisites](#prerequisites)
-      * [Getting Started](#getting-started)
-      * [Updating Gora Software](#updating-gora-software)
-      * [Gora node configuration](#gora-node-configuration)
-   * [Developing applications with Gora](#developing-applications-with-gora)
-      * [Requesting oracle data](#requesting-oracle-data)
-      * [Generating Oracle requests and decoding responses off-chain](#generating-oracle-requests-and-decoding-responses-off-chain)
-      * [Decoding request responses](#decoding-request-responses)
+  * [Running a Gora node](#running-a-gora-node)
+     * [Introduction](#introduction)
+     * [Prerequisites](#prerequisites)
+     * [Getting Started](#getting-started)
+     * [Updating Gora Software](#updating-gora-software)
+     * [Gora node configuration](#gora-node-configuration)
+  * [Developing applications with Gora](#developing-applications-with-gora)
+     * [Requesting oracle data](#requesting-oracle-data)
+     * [Generating Oracle requests and decoding responses off-chain](#generating-oracle-requests-and-decoding-responses-off-chain)
+     * [Decoding request responses](#decoding-request-responses)
+  * [Troubleshooting your Gora application](#troubleshooting-your-gora-application)
+     * [Observer node](#observer-node)
+     * [Checking that your application is making request calls](#checking-that-your-application-is-making-request-calls)
+     * [Monitoring how your requests are processed](#monitoring-how-your-requests-are-processed)
+     * [Diagnosing issues with destination application](#diagnosing-issues-with-destination-application)
 
 ## Running a Gora node
 
