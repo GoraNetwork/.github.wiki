@@ -799,12 +799,12 @@ simply return an empty result in most scenarios.
 The last phase of processing where a Gora request can fail starts when node
 voting concludes in consensus and a call is made to the destination smart
 contract. This may happen because customer's destination app is either specified
-incorrectly or is failing during processing of Gora response.
+incorrectly or fails during processing of Gora response.
 
 The destination call is always initiated by just one Gora node. In multi-node
 Gora networks, it is not possible to reliably predict which one it will be, so
-we cannot rely on node logs in the this most common case. The recommended way
-to debug such issues is using [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start).
+one cannot rely on node logs in the this (most common) scenario. The recommended
+way of debugging such issues is using [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start).
 It provides a local development network with a single node, making the
 destination call logs always available.
 
@@ -816,4 +816,4 @@ call is made in an inner transaction inside Gora voting smart contract
 and interpret TEAL source context accordingly.
 
 To mininize risks of making error in repsonse handling, we recommend using
-Gora Python library available as a PIP package : https://pypi.org/project/gora/
+Gora Python library available as a [PIP package](https://pypi.org/project/gora/ "Gora PIP package page").
