@@ -682,7 +682,7 @@ as big endian uint64's.
 For example, `0x021000000000000000ff00000000000000` in memory order (first byte
 has 0 offset) decodes as `-16.255`
 
-## Troubleshooting your Gora applications
+## Troubleshooting your Gora application
 
 Troubleshooting Gora applications begins with making oracle requests and looking
 at how they are handled in each processing phase. For that, we recommend using
@@ -692,28 +692,124 @@ them to trace execution of a Gora request.
 
 ### Observer node
 
-Find out Algorand address of the application from which you are making Gora
-requests. This can be done with [Algorand Dapp Flow Explorer](https://app.dappflow.org/explorer/home):
+Gora observer node is a node set up and running on a Gora network for the purpose
+of monitoring requests. An observer node is not required to run continuously or
+have any GORA tokens staked. When using [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start),
+setting up an observer node is not necessary because it includes a full Gora node.
+Refer to the documentation at the above link for details. For troubleshooting
+applications on Algorand testnet or mainnet, if you are not already running
+a normal Gora node on the same network, set on up following the Getting Started
+section above.
+
+### Checking that your application is making request calls
+
+Now you can find out Algorand address of the application from which you are
+making Gora requests. This can be done with [Algorand Dapp Flow Explorer](https://app.dappflow.org/explorer/home):
 enter your application ID into the search box and press Enter which should take
 you to application transactions page. The address should be displayed under
 "Application account" label.
 
-Now run CLI tool to find out Gora main smart contract ID:
+Make sure you have set up your observer node as its configuration is used by
+Gora CLI tool. Now run the tool to find out Gora main smart contract ID:
 ```
 $ gora info
 ```
-You should get an output containing a string like:
+You should get output containing a string like:
 ```
 Main app ID: 439550742
 ```
 
 Now you can use Dapp Flow to check that oracle request calls are being made from
 your application to correct Gora smart contract. Try running your app, then search
-on Dapp Flow for transactions to Gora main app, There must be an application call
-transaction from your app address that it just made.
+on Dapp Flow for transactions to Gora main app ID. There must be an application call
+transaction from your app address just made.
 
-Each Gora request has a unique ID that is the same as the ID of Algorand
-transaction that made this request. When trying to investigate a Gora problem,
-this is the first piece of informaiton you need to obtain.
+### Monitoring how your requests are processed
 
-Developer functionality in Gora CLI tool is enabled via an environment variable:
+Once your Gora request call gets stored on the blockchain, it is up for detection
+and processing by Gora nodes. That including your observer node, which you will
+now utilize to monitor processing of your requests. If you are not using
+[Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start),
+you will need to enable debug output on your node. Open your node config file
+(`~/.gora` by default) and under `"deployment"` section add the following lines:
+```
+    "logLevel": 5
+```
+Make sure to add a comma to the previous line if there is one or you will get
+a config syntax error when trying to start the node. Restart the node if it is
+already running.
+
+If your observer node hasn't been running, start it
+now and keep an eye on its log messages: either by running it in the foreground or
+by tailing logs with `docker logs -f <node container name>`.
+
+Now when your Gora blockchain app makes another request, you should see your node
+pick up the request and log detailed messages on various phases of its processing.
+For example, with a General URL request:
+
+```
+2023-12-10T20:46:54.432Z DEBUG Handling call "main#1003.request" from "Z7PANAMW2I7MEHTTT24U2G5UJXUSIO6QORYCJV6YVZZQNBVQ2Z22C4P5XI", round "81754"
+2023-12-10T20:46:54.441Z INFO  Processing oracle request "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA", destination: "1516.handle_oracle_url"
+2023-12-10T20:46:54.441Z DEBUG Querying URL source: "https://coinmarketcap.com/currencies/bnb/, "regex:>BNB is (?:up|down) ([.0-9]+)% in the last 24 hours, "", ""
+2023-12-10T20:46:54.507Z DEBUG Fetching "https://coinmarketcap.com/currencies/bnb/", time limit (ms): 5000, size limit (bytes): 1048576
+2023-12-10T20:46:54.548Z DEBUG Querying URL source: "https://coinmarketcap.com/currencies/solana/, "regex:>Solana is (?:up|down) ([.0-9]+)% in the last 24 hours, "", ""
+2023-12-10T20:46:54.627Z DEBUG Fetching "https://coinmarketcap.com/currencies/solana/", time limit (ms): 5000, size limit (bytes): 1048576
+2023-12-10T20:46:54.865Z DEBUG Fetched "https://coinmarketcap.com/currencies/solana/", "315317" bytes, starting with: "<!DOCTYPE html><html"...
+2023-12-10T20:46:54.886Z DEBUG Result #1, source "https://coinmarketcap.com/currencies/solana/": "6.41", for "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA"
+2023-12-10T20:46:55.342Z DEBUG Decoding gzip
+2023-12-10T20:46:55.360Z DEBUG Fetched "https://coinmarketcap.com/currencies/bnb/", "335244" bytes, starting with: "<!DOCTYPE html><html"...
+2023-12-10T20:46:55.363Z DEBUG Result #0, source "https://coinmarketcap.com/currencies/bnb/": "0.53", for "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA"
+2023-12-10T20:46:55.364Z DEBUG Result for "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA": 6.41 (number, aggregation: "2")
+2023-12-10T20:46:55.377Z DEBUG Using seed: "0x1ea6cbe0dac0d99beb3903648fc155327c93c870c08106a9b66a7b271e7345d3"
+2023-12-10T20:46:55.383Z DEBUG Alloted "1000004424" vote(s) for "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA", zIndex: "1"
+2023-12-10T20:46:55.403Z DEBUG Creating verify txn to vote on "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA": { suggestedParams: { flatFee: true, fee: 0, firstRound: 81755, lastRound: 81764, genesisID: 'sandnet-v1', genesisHash: 'RXrzSgzbMh2FXnMJPwqL2UGeyIdbiks2G1oUvDS7fA8=', minFee: 1000 }, from: 'GBS6GNRJIOD3SFHQGCXT7QBUF2V6G7HHG7J3M3XYSAF57FIN4RN53DTRTU', appIndex: 1003, appArgs: [ '0x23fd2961', '0x8944db7ce5abc02130dcc5bb96ee1c8a7c3a1ee8022b0bfb81b28581764b4695f60dfcaf9ffe2193f538c0df2d43e7b4a9f85a0f4cc12e4dd5d2df8bb0d1f034', '0xd50e00ddaa15a2f5181e46c3910100df4c5808230eef87df14d56ea5a7d40b4a468c5c656f3ec347a5344dc267df2aab6fdc92d711649fe692804c1614b98e47112b67866010c6ac1de6bcf26a51f609', '0x1ea6cbe0dac0d99beb3903648fc155327c93c870c08106a9b66a7b271e7345d3', '0x0000000000000001', '0x0000000000000002', '0x0000000000000003', '0x0000000000000001', '0xb3cf668b6f5b53016300c0f95dbd981ef336588d3753ae4bf77b29132afefb78', '0x55e47eeb0b4579748653a796eace4ac2b87a836e30375e2b1a1bdcc81dce86bf978a7fa15bc7d7446919fe923abdb361de0bdf61252fd8db49e805e0f17ec563000000003b9ab8b8000000e8d4a51000000000000000000a0000000000000000d9fd2c74d7ff4f2eaf66d681a0f53f9368213eac7b75719ad7aa2e96461d2a5a80', '0x0000000000000004' ], accounts: [ 'YHZYUAYUIYNXFMLK5WZ7PYGHVQUIEYULHAKGF5MCYSG76OYP2TYT2WQZRM', '3ACWF4HKPTGU555RKFF6KETS56EOEBO4OSL4BTS46XDHHIHPTNOBY4TRSU', 'TRWQJHM24P64L2XY35IFCQ4DXGMBBVKB5VP6IVDRSQYN22R2VTBHTR7JB4', '3H6SY5GX75HS5L3G22A2B5J7SNUCCPVMPN2XDGWXVIXJMRQ5FJNAF6XE4Y' ], foreignApps: [ 1009 ], boxes: [ { appIndex: 1003, name: '0xb3cf668b6f5b53016300c0f95dbd981ef336588d3753ae4bf77b29132afefb78' }, { appIndex: 1003, name: '0x55e47eeb0b4579748653a796eace4ac2b87a836e30375e2b1a1bdcc81dce86bf' }, { appIndex: 1009, name: '0x978a7fa15bc7d7446919fe923abdb361de0bdf61252fd8db49e805e0f17ec563' } ], onComplete: 0 }
+2023-12-10T20:46:55.407Z DEBUG Blockchain-voting on "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA", seed: "0x1ea6cbe0dac0d99beb3903648fc155327c93c870c08106a9b66a7b271e7345d3" (real), VRF proof: "0xd50e00ddaa15a2f5181e46c3910100df4c5808230eef87df14d56ea5a7d40b4a468c5c656f3ec347a5344dc267df2aab6fdc92d711649fe692804c1614b98e47112b67866010c6ac1de6bcf26a51f609", VRF result: "0x8944db7ce5abc02130dcc5bb96ee1c8a7c3a1ee8022b0bfb81b28581764b4695f60dfcaf9ffe2193f538c0df2d43e7b4a9f85a0f4cc12e4dd5d2df8bb0d1f034", request round: "81754", round window: "81755" - "81764"
+2023-12-10T20:46:55.418Z DEBUG Calling "voting#1009.vote" by "YHZYUAYUIYNXFMLK5WZ7PYGHVQUIEYULHAKGF5MCYSG76OYP2TYT2WQZRM", id: "68b5c889528b142a", args: { suggestedParams: { flatFee: true, fee: 2000, firstRound: 81755, lastRound: 81764, genesisID: 'sandnet-v1', genesisHash: 'RXrzSgzbMh2FXnMJPwqL2UGeyIdbiks2G1oUvDS7fA8=', minFee: 1000 }, method: 'vote', methodArgs: [ '0x8944db7ce5abc02130dcc5bb96ee1c8a7c3a1ee8022b0bfb81b28581764b4695f60dfcaf9ffe2193f538c0df2d43e7b4a9f85a0f4cc12e4dd5d2df8bb0d1f034', '0xd50e00ddaa15a2f5181e46c3910100df4c5808230eef87df14d56ea5a7d40b4a468c5c656f3ec347a5344dc267df2aab6fdc92d711649fe692804c1614b98e47112b67866010c6ac1de6bcf26a51f609', '0x408f580000000000', '0x4097b00000000000', '0xea1f43d7', '0xcfde068196d23ec21e739eb94d1bb44de9243bd0747024d7d8ae730686b0d675', '0x334143574634484b50544755353535524b4646364b4554533536454f45424f344f534c34425453343658444848494850544e4f42593454525355', '0x3ff0000000000000', '0x49de27a17c0bf466f4bf7c2204905e60627c32a05d32c60f2bf82d73373904eccfde068196d23ec21e739eb94d1bb44de9243bd0747024d7d8ae730686b0d67500500063000000000000000000000000001101000000000000000600000000000000290000', '0x41cdcd6da4000000', '0x3ff0000000000000', '0x00' ], note: '', appID: 1009, sender: 'YHZYUAYUIYNXFMLK5WZ7PYGHVQUIEYULHAKGF5MCYSG76OYP2TYT2WQZRM', boxes: [ { appIndex: 1009, name: '0xd80562f0ea7ccd4ef7b1514be51272ef88e205dc7497c0ce5cf5c673a0ef9b5c' }, { appIndex: 1009, name: '0xa55bf54aa9d489c3395a844d7476efd08296875951191e1b96f35a3cd69a6981' } ], appAccounts: [], appForeignApps: [], appForeignAssets: [], lease: '0x49de27a17c0bf466f4bf7c2204905e60627c32a05d32c60f2bf82d73373904ec' }
+2023-12-10T20:47:01.326Z INFO  Submitted 1000004424 vote(s) on request "JHPCPIL4BP2GN5F7PQRAJEC6MBRHYMVALUZMMDZL7AWXGNZZATWA"
+```
+
+If you see log messages with the `INFO` prefix, but none with `DEBUG`, then you
+have not enabled debug logging and need to ensure that you have followed the
+instructions in the beginning of this section properly. When running an observer
+node with no stake, it is normal not to see messages after "Using seed...".
+
+Issues with Gora customer applications often crop up at this stage. These are
+most frequently caused by errors in Gora request encoding or data source
+specification.
+
+In case of incorrectly encoded request, the node will fail to decode the request
+correctly and log an error message beginning with `Error parsing  request...`.
+Make sure you are encoding the request ABI type properly, consulting examples in
+[Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start) if
+necessary.
+
+For problems with data sources, examine log messages after `Querying....`.
+If there are no errors reported, check debug messages carefully to make sure that
+data source URLs queried are correct, the content returned is valid and data
+extraction expressions are matching it as intended. Currently nodes have
+no way of explicitly reporting failures to customer smart contracts and will
+simply return an empty result in most scenarios.
+
+### Diagnosing issues with destination application
+
+The last phase of processing where a Gora request can fail starts when node
+voting concludes in consensus and a call is made to the destination smart
+contract. This may happen because customer's destination app is either specified
+incorrectly or is failing during processing of Gora response.
+
+The destination call is always initiated by just one Gora node. In multi-node
+Gora networks, it is not possible to reliably predict which one it will be, so
+we cannot rely on node logs in the this most common case. The recommended way
+to debug such issues is using [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start).
+It provides a local development network with a single node, making the
+destination call logs always available.
+
+If your application is failing at this stage, examine the error folllowing
+`Calling "voting#...` message in your local development node logs. An error
+occuring inside your destination application will be reported in typical
+Algorand smart contract error format. Bear in mind, that the destination
+call is made in an inner transaction inside Gora voting smart contract
+and interpret TEAL source context accordingly.
+
+To mininize risks of making error in repsonse handling, we recommend using
+Gora Python library available as a PIP package : https://pypi.org/project/gora/
