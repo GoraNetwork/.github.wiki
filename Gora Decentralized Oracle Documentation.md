@@ -548,7 +548,7 @@ clang example_off_chain_multi_step.c -Os --target=wasm32-unknown-unknown-wasm -c
 
 To execute the compiled binary using Gora CLI and default test destination app, run:
 ```
-gora request --off-chain ./off_chain_example.wasm --arg sm14hp
+gora request --off-chain ./off_chain_example.wasm --args sm14hp
 ```
 
 ##### Multi-value requests and responses
