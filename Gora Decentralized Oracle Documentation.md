@@ -33,7 +33,7 @@ Table of Contents
      * [Getting Started](#getting-started)
      * [Updating Gora Software](#updating-gora-software)
      * [Gora node configuration](#gora-node-configuration)
-  * [Developing applications with Gora](#developing-applications-with-gora)
+  * [Developing Algorand applications with Gora](#developing-algorand-applications-with-gora)
      * [Requesting oracle data](#requesting-oracle-data)
      * [Generating Oracle requests and decoding responses off-chain](#generating-oracle-requests-and-decoding-responses-off-chain)
      * [Decoding request responses](#decoding-request-responses)
@@ -42,6 +42,7 @@ Table of Contents
      * [Checking that your application is making request calls](#checking-that-your-application-is-making-request-calls)
      * [Monitoring how your requests are processed](#monitoring-how-your-requests-are-processed)
      * [Diagnosing issues with destination application](#diagnosing-issues-with-destination-application)
+  * [Experimental support for EVM blockchains](#experimental-support-for-evm-blockchains)
 
 ## Running a Gora node
 
@@ -312,7 +313,7 @@ GNR itself follows the same process inside its docker container. But since the
 docker image contains no config files, it takes all its config from
 `GORACLE_CONFIG` variable that is set and handed over by the CLI tool.
 
-## Developing applications with Gora
+## Developing Algorand applications with Gora
 
 Customer applications interact with Gora via smart contract calls. For a quick
 hands-on introduction to using Gora from your smart contracts, please see Gora
@@ -508,7 +509,7 @@ It returns the phrase "Hello world!" as an oracle value and is self-explanatory.
 To compile it, install [Clang](https://clang.llvm.org/) C compiler version 12 or newer
 and run:
 ```
-clang example_off_chain_basic -Os --target=wasm32-unknown-unknown-wasm -c -o example_off_chain_basic.wasm
+clang example_off_chain_basic.c -Os --target=wasm32-unknown-unknown-wasm -c -o example_off_chain_basic.wasm
 ```
 
 For a more advanced example, featuring URL requests and asynchronous operations,
@@ -519,7 +520,6 @@ postcode as a parameter, queries two data sources, building their URLs
 dynamically, and returns current air temperature in the area of said postcode.
 This requires two data-retrival operations: getting postcode geographical
 coordinates and querying current weather at them.
-
 
 Because of certain limitations of Web Assembly, programs cannot efficiently
 pause while waiting to receive data from extrnal sources such as URLs.  To work
@@ -817,3 +817,113 @@ and interpret TEAL source context accordingly.
 
 To mininize risks of making error in repsonse handling, we recommend using
 Gora Python library available as a [PIP package](https://pypi.org/project/gora/ "Gora PIP package page").
+
+## Experimental support for EVM blockchains
+
+Recent development versions of GNR include limited support for blockchains that
+use Ethereum virtual machine (EVM) and Ethereum JSON-RPC API. It enables Gora
+networks to pick up and serve Gora requests on one or more of these chains in
+addition to Algorand. Operator enrollment, staking and reward collection are,
+however, still done on Algorand, and an Algorand node connection is required to
+run GNR at all times. Hence EVM blockchains configured in GNR will sometimes be
+referred to as *slave chains*.
+
+A good way to try this feature is check out [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start).
+It contains complete examples of Gora EVM use as well as hands-on instructions
+on running them. What follows here is an architectural overview of the current
+implementation, its capabilities and limitations.
+
+### Architectural overview
+
+Gora on slave chains operates in essentially the same way as on Algorand, except
+that there is no independent staking mechanism. Node stake amounts are mirrored
+to slave chains every time a staking or unstaking operation takes place on
+Algorand. To ensure authencity of the mirrored stake amounts, they are put
+through Gora consensus with every update.
+
+Dedicated Gora smart contracts on Algorand, called the mapping contracts, use
+box storage to link slave chain accounts of Gora nodes to their Algorand
+accounts. Each slave chain is served by a separate mapping contract. To support
+a slave chain, Gora node creates a slave chain account and registers its address
+by calling the mapping contract from its Algorand main address. To unregister
+itself for a slave chain, Gora node calls the mapping contract with an empty
+slave chain address.
+
+Mapping of slave chain node addresses to their Algorand addresses allows
+matching of slave chain addresses to amounts staked on Algorand. This enables
+Gora smart contracts on slave chains with the same consensus logic as on
+Algorand.
+
+Whenever a slave chain is added to Gora, there is a supervised bootstrap period
+when a key set of Gora nodes create and register their EVM addresses on the new
+chain. Once the combined staked amount of registered nodes is enough to reach
+consensus, the slave chain starts normal operation.
+
+Gora nodes continuously monitor Algorand for Gora staking and unstaking
+transactions and keep stake amounts on slave chains up to date. This is done
+using the same consensus mechanism as for normal oracle requests on slave
+chains.
+
+### Configuration
+
+Slave chains are configured under the `blockchain` subtree of the Gora
+JSON config, for example:
+
+```
+"evm": {
+  "vrfTool": "./evm/compute_vrf"
+  "networks": {
+    "chainA": {
+      "server": "http://api.chain-a.example.com/",
+      "privKey": "0x12345678c745ba11a8f4de1c0ca2e70739eb7683680c6f97d8baf605f9e5a57d"
+    },
+    "chainB": {
+      "server": "http://api.chain-b.example.com/",
+      "privKey": "0x987654321745ba11a8f4de1c0ca2e70739eb7683680c6f97d8baf605f9e5a57d"
+    }
+  }
+}
+```
+
+The `vrfTool` setting contains path to executable for generating VRF function
+output. It is contained in the GNR docker image and configured in the built-in
+default config. It need not be explicitly set or changed under normal
+circumstances. Chain names (keys in `networks` object) are for internal
+reference and can be chosen arbitrarily. `server` values point to JSON-RPC
+EVM entpoints and `privKey` contain private keys EVM for node's accounts on
+respective EVM chains.
+
+### Security and limitations
+
+To make sure that staking information on slave chains is authentic and up to
+date, Gora implements the following process. A staking or unstaking transaction
+triggers creation of a special type of Gora oracle request that has Gora node
+staked amounts as its return value. Once confirmed by node consensus in Gora EVM
+smart contract, instead of being send to the destination smart contract, this
+result replaces current stake amounts the slave chain.
+
+As an extra security measure Gora nodes add a hash of current node staked
+amounts read from Algorand to every normal oracle result on slave chains.
+Oracle request will not succeed if this value is different from the hash node
+staked amounts last applied to the slave chain. This add security against oracle
+results being approved based on incorrect staked amounts because of network
+delays or failures.
+
+The effectiveness of the above process is limited by two circumstances. One is
+the lack of ability to read Gora staking information from Algorand atomically.
+Since stakes are stored in Algorand's local (per-account) storage, one must
+make an API query per account to access them. With large number of accounts
+this may lead to the stakes set containing data from multiple rounds and hence
+not being consistent as a whole.  One way around it would be using box storage
+to hold stakes, albeit it may present scaling challenges since box size and the
+number of boxes per transaction are limited.
+
+Another bigger issue is the inherent delay, however small, between reading
+staked amounts from Algorand and mirroring them to slave chains. Should someone
+unstake large amount of Gora in that time, unauthorized consensus may result on
+slave chains. A solution to this may be provided by limiting staking or
+unstaking to some recurring predictable windows, based on round numbers or last
+mined block time. For example, it could only be allowed every 3rd day between
+00:00 and 01:00 and slave chain smart contracts would suspend oracle operations
+between 00:00 and 02:00, allowing an extra hour for redundancy measures and
+cross-checks to ensure success of the stake mirroring operation.
