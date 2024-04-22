@@ -887,7 +887,7 @@ JSON config, for example:
 
 The `vrfTool` setting contains path to executable for generating VRF function
 output. It is contained in the GNR docker image and configured in the built-in
-default config. It need not be explicitly set or changed under normal
+default config. It needs not be explicitly set or changed under normal
 circumstances. Chain names (keys in `networks` object) are for internal
 reference and can be chosen arbitrarily. `server` values point to JSON-RPC
 EVM entpoints and `privKey` contain private keys EVM for node's accounts on
@@ -899,15 +899,15 @@ To make sure that staking information on slave chains is authentic and up to
 date, Gora implements the following process. A staking or unstaking transaction
 triggers creation of a special type of Gora oracle request that has Gora node
 staked amounts as its return value. Once confirmed by node consensus in Gora EVM
-smart contract, instead of being send to the destination smart contract, this
+smart contract, instead of being sent to the destination smart contract, this
 result replaces current stake amounts the slave chain.
 
 As an extra security measure Gora nodes add a hash of current node staked
 amounts read from Algorand to every normal oracle result on slave chains.
 Oracle request will not succeed if this value is different from the hash node
-staked amounts last applied to the slave chain. This add security against oracle
-results being approved based on incorrect staked amounts because of network
-delays or failures.
+staked amounts last applied to the slave chain. This adds protection against
+oracle results being approved based on incorrect staked amounts because of
+network delays or failures.
 
 The effectiveness of the above process is limited by two circumstances. One is
 the lack of ability to read Gora staking information from Algorand atomically.
@@ -926,4 +926,4 @@ unstaking to some recurring predictable windows, based on round numbers or last
 mined block time. For example, it could only be allowed every 3rd day between
 00:00 and 01:00 and slave chain smart contracts would suspend oracle operations
 between 00:00 and 02:00, allowing an extra hour for redundancy measures and
-cross-checks to ensure success of the stake mirroring operation.
+cross-checks to ensure success of stake mirroring operations.
