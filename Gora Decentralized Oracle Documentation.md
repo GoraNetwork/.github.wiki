@@ -900,9 +900,9 @@ date, Gora implements the following process. A staking or unstaking transaction
 triggers creation of a special type of Gora oracle request that has Gora node
 staked amounts as its return value. Once confirmed by node consensus in Gora EVM
 smart contract, instead of being sent to the destination smart contract, this
-result replaces current stake amounts the slave chain.
+result replaces current stake amounts on the slave chain.
 
-As an extra security measure Gora nodes add a hash of current node staked
+As an extra security measure, Gora nodes add a hash of current node staked
 amounts read from Algorand to every normal oracle result on slave chains.
 Oracle request will not succeed if this value is different from the hash node
 staked amounts last applied to the slave chain. This adds protection against
