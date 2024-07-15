@@ -882,7 +882,7 @@ same way as on Algorand. Efforts have been made to preserve the flows and data
 layouts, with only small differences where necessary. The [Developer Quick Start for EVM](https://github.com/GoraNetwork/developer-quick-start/evm)
 provides documented examples and a turn-key development environment for writing
 Solidity smart contracts with Gora and testing them locally.  For details,
-consider the documentation included therein.
+consider the [documentation included therein](https://github.com/GoraNetwork/developer-quick-start/evm/README.md).
 
 ### Extra configuration details
 
