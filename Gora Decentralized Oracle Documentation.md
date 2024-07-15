@@ -879,10 +879,10 @@ amount value. Unstaked tokens will be credited to the node's address.
 
 From the developer's standpoint, Gora on Ethereum is used in essentially the
 same way as on Algorand. Efforts have been made to preserve the flows and data
-layouts, with only small differences where necessary. The [Developer Quick Start for EVM](https://github.com/GoraNetwork/developer-quick-start/evm)
+layouts, with only small differences where necessary. The [Developer Quick Start for EVM](https://github.com/GoraNetwork/developer-quick-start/tree/main/evm)
 provides documented examples and a turn-key development environment for writing
 Solidity smart contracts with Gora and testing them locally.  For details,
-consider the [documentation included therein](https://github.com/GoraNetwork/developer-quick-start/evm/README.md).
+consider the [documentation included therein](https://github.com/GoraNetwork/developer-quick-start/blob/main/evm/README.md).
 
 ### Extra configuration details
 
