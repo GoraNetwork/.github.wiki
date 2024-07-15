@@ -42,7 +42,7 @@ Table of Contents
      * [Checking that your application is making request calls](#checking-that-your-application-is-making-request-calls)
      * [Monitoring how your requests are processed](#monitoring-how-your-requests-are-processed)
      * [Diagnosing issues with destination application](#diagnosing-issues-with-destination-application)
-  * [Experimental support for EVM blockchains](#experimental-support-for-evm-blockchains)
+  * [Ethereum support](#ethereum-support)
 
 ## Running a Gora node
 
@@ -818,112 +818,103 @@ and interpret TEAL source context accordingly.
 To mininize risks of making error in repsonse handling, we recommend using
 Gora Python library available as a [PIP package](https://pypi.org/project/gora/ "Gora PIP package page").
 
-## Experimental support for EVM blockchains
+## Ethereum support
 
-Recent development versions of GNR include limited support for blockchains that
-use Ethereum virtual machine (EVM) and Ethereum JSON-RPC API. It enables Gora
-networks to pick up and serve Gora requests on one or more of these chains in
-addition to Algorand. Operator enrollment, staking and reward collection are,
-however, still done on Algorand, and an Algorand node connection is required to
-run GNR at all times. Hence EVM blockchains configured in GNR will sometimes be
-referred to as *slave chains*.
+Gora supports Ethereum via its native [ERC-20 token](https://etherscan.io/token/0x3b9b5AD79cbb7649143DEcD5afc749a75F8e6C7F),
+Layer-2 blockhain [Base](https://www.base.org/) and [Axelar](https://www.axelar.network/)
+cross-chain bridge. Gora users can stake Gora tokens, make Gora requests and
+receive responses - all on native Ethereum.
 
-A good way to try this feature is check out [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start).
-It contains complete examples of Gora EVM use as well as hands-on instructions
-on running them. What follows here is an architectural overview of the current
-implementation, its capabilities and limitations.
+The Layer-2 blockchain Base is used to make mass on-chain voting required by a
+decentalized system financially feasible. Axelar cross-chain bridge mirrors
+staking information from Ethereum down to the Layer 2 chain and forwards calls
+to destination smart contracts back to Ethereum once oracle voting ends in
+successful consensus.
 
-### Architectural overview
+#### Setting up a Gora node for Ethereum
 
-Gora on slave chains operates in essentially the same way as on Algorand, except
-that there is no independent staking mechanism. Node stake amounts are mirrored
-to slave chains every time a staking or unstaking operation takes place on
-Algorand. To ensure authencity of the mirrored stake amounts, they are put
-through Gora consensus with every update.
+Gora CLI tool offers to enable Ethereum support during normal node installation
+procedure (see [Getting Started](#getting-started)). The user chooses
+RPC endpoints for Ethereum and Base nodes, then the CLI tool creates node
+accounts using these automatically. Since only testnet networks are currently
+supported, official free-tier endpoints are available and will be offered as
+defaults. When Gora is deployed to mainnet networks, the user will have to
+provide mainnet endpoints themselves, likely by using some of the paid
+services or running their own nodes.
 
-Dedicated Gora smart contracts on Algorand, called the mapping contracts, use
-box storage to link slave chain accounts of Gora nodes to their Algorand
-accounts. Each slave chain is served by a separate mapping contract. To support
-a slave chain, Gora node creates a slave chain account and registers its address
-by calling the mapping contract from its Algorand main address. To unregister
-itself for a slave chain, Gora node calls the mapping contract with an empty
-slave chain address.
+To check whether Ethereum functionality is enabled, run `gora info`, e.g.:
 
-Mapping of slave chain node addresses to their Algorand addresses allows
-matching of slave chain addresses to amounts staked on Algorand. This enables
-Gora smart contracts on slave chains with the same consensus logic as on
-Algorand.
+```
+$ gora info
+...
+EVM chain "ethereumSepolia": "https://rpc2.sepolia.org", slave: "baseSepolia"
+EVM node address on "ethereumSepolia": 0xd7E356a67578aCCD20792FFC0CA280E074938133
+EVM slave chain "baseSepolia": "https://sepolia.base.org"
+EVM node address on "baseSepolia": 0x0238F997d31f3771FC6B7F814947d1f049f5a18C
+$
+```
 
-Whenever a slave chain is added to Gora, there is a supervised bootstrap period
-when a key set of Gora nodes create and register their EVM addresses on the new
-chain. Once the combined staked amount of registered nodes is enough to reach
-consensus, the slave chain starts normal operation.
+This tells us that an EVM network named "ethereumSepolia" is enabled with
+`https://rpc2.sepolia.org` as RPC API endpoint, `0xd7E356a67578aCCD20792FFC0CA280E074938133`
+as node address, and another EVM network "baseSepolia" is configured as its
+slave one. Such information information is shown for each configured EVM network.
 
-Gora nodes continuously monitor Algorand for Gora staking and unstaking
-transactions and keep stake amounts on slave chains up to date. This is done
-using the same consensus mechanism as for normal oracle requests on slave
-chains.
+#### Setting stake amount
 
-### Configuration
+For a Gora node to participate in consensus, it must have a valid stake.  At
+this time, stakes on EVM networks can only be updated with Gora CLI tool using
+`evm-set` command. Before stake can be increased, Gora tokens must be
+transferred to the node's master network address using any Ethereum wallet.
+Considering the example above, it would be `0xd7E356a67578aCCD20792FFC0CA280E074938133`
+as "ethereumSepolia" is the master network. Slave networks do not have Gora
+tokens and mirror stakes from master ones.
 
-Slave chains are configured under the `blockchain` subtree of the Gora
-JSON config, for example:
+Once node's token balance equals or exceeds the desired stake amount, run
+`gora evm-set --network <network> stake <amount>` to make your stake on
+`<network>` (e.g. "ethereumSepolia") to equal to `<amount>`. To reduce or
+increase your stake relatively to current amount, prepend `+` or `-` sign to the
+amount value. Unstaked tokens will be credited to the node's address.
+
+#### Developing with Gora for Ethereum
+
+From the developer's standpoint, Gora on Ethereum is used in essentially the
+same way as on Algorand. Efforts have been made to preserve the flows and data
+layouts, with only small differences where necessary. The [Developer Quick Start for EVM](https://github.com/GoraNetwork/developer-quick-start/evm)
+provides documented examples and a turn-key development environment for writing
+Solidity smart contracts with Gora and testing them locally.  For details,
+consider the documentation included therein.
+
+### Extra configuration details
+
+The information below would not be necessary in most scenarios, but could be
+useful fro troubleshooting or re-configuration of EVM-enabled Gora nodes.
+
+EVM blockchains are configured under `blockchain/evm` path of the Gora config.
+For example, a freshly setup node can have the following under the above path
+in its `~/.gora` file:
 
 ```
 "evm": {
-  "vrfTool": "./evm/compute_vrf"
   "networks": {
-    "chainA": {
-      "server": "http://api.chain-a.example.com/",
-      "privKey": "0x12345678c745ba11a8f4de1c0ca2e70739eb7683680c6f97d8baf605f9e5a57d"
+    "ethereumSepolia": {
+      "privKey": "0x16601d9647987f37f0472bb14bcd56c9085d1dcea4e1c999193c8b3e0a775472"
     },
-    "chainB": {
-      "server": "http://api.chain-b.example.com/",
-      "privKey": "0x987654321745ba11a8f4de1c0ca2e70739eb7683680c6f97d8baf605f9e5a57d"
+    "baseSepolia": {
+      "privKey": "0xc01c6a3dceb7b6de5a47b32e2866fbaa3c3c3cb1a5eba79ac11f7110b1a63891"
     }
   }
 }
 ```
 
-The `vrfTool` setting contains path to executable for generating VRF function
-output. It is contained in the GNR docker image and configured in the built-in
-default config. It needs not be explicitly set or changed under normal
-circumstances. Chain names (keys in `networks` object) are for internal
-reference and can be chosen arbitrarily. `server` values point to JSON-RPC
-EVM entpoints and `privKey` contain private keys EVM for node's accounts on
-respective EVM chains.
-
-### Security and limitations
-
-To make sure that staking information on slave chains is authentic and up to
-date, Gora implements the following process. A staking or unstaking transaction
-triggers creation of a special type of Gora oracle request that has Gora node
-staked amounts as its return value. Once confirmed by node consensus in Gora EVM
-smart contract, instead of being sent to the destination smart contract, this
-result replaces current stake amounts on the slave chain.
-
-As an extra security measure, Gora nodes add a hash of current node staked
-amounts read from Algorand to every normal oracle result on slave chains.
-Oracle request will not succeed if this value is different from the hash node
-staked amounts last applied to the slave chain. This adds protection against
-oracle results being approved based on incorrect staked amounts because of
-network delays or failures.
-
-The effectiveness of the above process is limited by two circumstances. One is
-the lack of ability to read Gora staking information from Algorand atomically.
-Since stakes are stored in Algorand's local (per-account) storage, one must
-make an API query per account to access them. With large number of accounts
-this may lead to the stakes set containing data from multiple rounds and hence
-not being consistent as a whole.  One way around it would be using box storage
-to hold stakes, albeit it may present scaling challenges since box size and the
-number of boxes per transaction are limited.
-
-Another bigger issue is the inherent delay, however small, between reading
-staked amounts from Algorand and mirroring them to slave chains. Should someone
-unstake large amount of Gora in that time, unauthorized consensus may result on
-slave chains. A solution to this may be provided by limiting staking or
-unstaking to some recurring predictable windows, based on round numbers or last
-mined block time. For example, it could only be allowed every 3rd day between
-00:00 and 01:00 and slave chain smart contracts would suspend oracle operations
-between 00:00 and 02:00, allowing an extra hour for redundancy measures and
-cross-checks to ensure success of stake mirroring operations.
+This only sets up private keys to node accounts on the configured networks.
+When the node starts up, this configuration is merged with the default one
+built into the GNR binary. In some cases, it may be necessary to override
+these defaults - for example, to make the node use an alternative endpoint or
+another version of Gora smart contract:
+```
+    "ethereumSepolia": {
+      "privKey": "0x16601d9647987f37f0472bb14bcd56c9085d1dcea4e1c999193c8b3e0a775472",
+      "server": "http://my-own-node.example.com:1234",
+      "mainContract": "0x12345a8F9B261065D982DFB324D3292695B50d18"
+    },
+```
