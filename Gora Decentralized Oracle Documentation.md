@@ -43,6 +43,11 @@ Table of Contents
      * [Monitoring how your requests are processed](#monitoring-how-your-requests-are-processed)
      * [Diagnosing issues with destination application](#diagnosing-issues-with-destination-application)
   * [Ethereum support](#ethereum-support)
+     * [Staking and unstaking](#staking-and-unstaking)
+     * [Voting and delivering oracle results](#voting-and-delivering-oracle-results)
+     * [Gas and Ether payments](#gas-and-ether-payments)
+     * [Setting up a Gora node for Ethereum](#setting-up-a-gora-node-for-ethereum)
+     * [Developing with Gora for Ethereum](#developing-with-gora-for-ethereum)
 
 ## Running a Gora node
 
@@ -805,37 +810,75 @@ The destination call is always initiated by just one Gora node. In multi-node
 Gora networks, it is not possible to reliably predict which one it will be, so
 one cannot rely on node logs in the this (most common) scenario. The recommended
 way of debugging such issues is using [Developer Quick Start](https://github.com/GoraNetwork/developer-quick-start).
-It provides a local development network with a single node, making the
-destination call logs always available.
+It provides a local development network with a single node, making the destination
+call logs always available.
 
 If your application is failing at this stage, examine the error folllowing
 `Calling "voting#...` message in your local development node logs. An error
 occuring inside your destination application will be reported in typical
-Algorand smart contract error format. Bear in mind, that the destination
-call is made in an inner transaction inside Gora voting smart contract
-and interpret TEAL source context accordingly.
+Algorand smart contract error format. Bear in mind, that the destination call
+is made in an inner transaction inside Gora voting smart contract and interpret
+TEAL source context accordingly.
 
 To mininize risks of making error in repsonse handling, we recommend using
 Gora Python library available as a [PIP package](https://pypi.org/project/gora/ "Gora PIP package page").
 
 ## Ethereum support
 
-Gora supports Ethereum via its native [ERC-20 token](https://etherscan.io/token/0x3b9b5AD79cbb7649143DEcD5afc749a75F8e6C7F),
-Layer-2 blockhain [Base](https://www.base.org/) and [Axelar](https://www.axelar.network/)
-cross-chain bridge. Gora users can stake Gora tokens, make Gora requests and
-receive responses - all on native Ethereum.
+Gora supports Ethereum via its native [ERC-20 token](https://etherscan.io/token/0x3b9b5AD79cbb7649143DEcD5afc749a75F8e6C7F).
+Gora users can stake Gora tokens, make Gora requests and receive responses - all on
+native Ethereum.
 
-The Layer-2 blockchain Base is used to make mass on-chain voting required by a
-decentalized system financially feasible. Axelar cross-chain bridge mirrors
-staking information from Ethereum down to the Layer 2 chain and forwards calls
-to destination smart contracts back to Ethereum once oracle voting ends in
-successful consensus.
+To make mass on-chain voting required by a decentalized oracle financially
+feasible given Ethereum exorbitant fees, Gora uses Layer-2 blockhain [Base](https://www.base.org/)
+for voting transactions and consensus. Connecting the two together, [Axelar](https://www.axelar.network/)
+cross-chain bridge transports Gora data between Ethereum and Base.
 
-#### Setting up a Gora node for Ethereum
+On the highest level, the Gora workflow on Ethereum remains the same as on
+Algorand.  But there are two processes which are highly specific to Gora on
+Ethereum and are useful for node operators to understand in some detail.
+
+### Staking and unstaking
+
+Once a node operator changes their stake amount, Gora Ethereum smart contract
+sends a cross-chain message with updated stake amount via Axelar to Gora Base
+smart contract. Gora base smart contract receives the message and updates its
+stake value with the value from Gora Ethereum smart contract. This way Gora
+staking information on Base is kept in sync with such on Ethereum. There is no
+Gora token on Base and users cannot change their stakes on Base independently
+from Ethereum. The process of syncing up a stake in this way can sometimes take
+up to 30 minutes on Base Sepolia testnet due to Axelar bridge finality time.
+
+### Voting and delivering oracle results
+
+Since Ethereum stake amounts are available to Gora smart contract on Base, it
+can collect and tally up node votes. Transaction fees on Base are very low, and
+so are node operator expenses on voting. The consensus mechanism is essentially
+the same as on Algorand, except that stake amounts are used instead of VRF
+function outputs to weight votes. If a voting on an oracle request results in
+consensus, Gora Base smart contract sends a cross-chain message via Axelar to
+Gora Ethereum smart contract. Which, in turn, forwards it to the destination
+smart contract specified by the requester. Like staking, this step can take up
+to 30 minutes on Base Sepolia testnet due to Axelar bridge finality time.
+
+### Gas and Ether payments
+
+Contrary to Algorand, Ethereum-type transactions have no preset opcode budgets,
+but are charged for dynamically based on actual resource (gas) usage. Oracle
+user's destination smart contract is ultimately called (via Axelar bridge) from
+a voting transaction issued by a node. This leads to a situation where node
+operator has to pay, at least partially, for the execution of an arbitrary smart
+contract specified by an oracle user. To protect node operators, the required
+amount for this payment is minimal and would not be enough for user's smart
+contracts. Gora EVM users provide extra any gas for their smart contracts
+themselves via Gora's built-in gas accomulation mechainsm or ad-hoc in their
+destination smart contracts.
+
+### Setting up a Gora node for Ethereum
 
 Gora CLI tool offers to enable Ethereum support during normal node installation
-procedure (see [Getting Started](#getting-started)). The user chooses
-RPC endpoints for Ethereum and Base nodes, then the CLI tool creates node
+procedure (see [Getting Started](#getting-started)). The user chooses RPC
+endpoints for Ethereum and Base nodes, then the CLI tool creates node
 accounts using these automatically. Since only testnet networks are currently
 supported, official free-tier endpoints are available and will be offered as
 defaults. When Gora is deployed to mainnet networks, the user will have to
@@ -875,19 +918,10 @@ Once node's token balance equals or exceeds the desired stake amount, run
 increase your stake relatively to current amount, prepend `+` or `-` sign to the
 amount value. Unstaked tokens will be credited to the node's address.
 
-#### Developing with Gora for Ethereum
-
-From the developer's standpoint, Gora on Ethereum is used in essentially the
-same way as on Algorand. Efforts have been made to preserve the flows and data
-layouts, with only small differences where necessary. The [Developer Quick Start for EVM](https://github.com/GoraNetwork/developer-quick-start/tree/main/evm)
-provides documented examples and a turn-key development environment for writing
-Solidity smart contracts with Gora and testing them locally.  For details,
-consider the [documentation included therein](https://github.com/GoraNetwork/developer-quick-start/blob/main/evm/README.md).
-
-### Extra configuration details
+#### Extra configuration details
 
 The information below would not be necessary in most scenarios, but could be
-useful fro troubleshooting or re-configuration of EVM-enabled Gora nodes.
+useful for troubleshooting or re-configuration of EVM-enabled Gora nodes.
 
 EVM blockchains are configured under `blockchain/evm` path of the Gora config.
 For example, a freshly setup node can have the following under the above path
@@ -907,10 +941,11 @@ in its `~/.gora` file:
 ```
 
 This only sets up private keys to node accounts on the configured networks.
-When the node starts up, this configuration is merged with the default one
-built into the GNR binary. In some cases, it may be necessary to override
-these defaults - for example, to make the node use an alternative endpoint or
-another version of Gora smart contract:
+When the node starts up, this configuration is merged with the default one built
+into the GNR binary. In some cases, it may be necessary to override these
+defaults - for example, to make the node use an alternative endpoint or another
+version of Gora smart contract:
+
 ```
     "ethereumSepolia": {
       "privKey": "0x16601d9647987f37f0472bb14bcd56c9085d1dcea4e1c999193c8b3e0a775472",
@@ -918,3 +953,12 @@ another version of Gora smart contract:
       "mainContract": "0x12345a8F9B261065D982DFB324D3292695B50d18"
     },
 ```
+
+### Developing with Gora for Ethereum
+
+From the developer's standpoint, Gora on Ethereum is used in essentially the same
+way as on Algorand. Efforts were made to preserve the flows and data layouts as
+much as possible. The [Developer Quick Start for EVM](https://github.com/GoraNetwork/developer-quick-start/tree/main/evm)
+provides examples and a turn-key development environment for writing Solidity
+smart contracts with Gora and testing them locally. For further details, consider
+example source code and accompanying [documentation](https://github.com/GoraNetwork/developer-quick-start/blob/main/evm/README.md).
