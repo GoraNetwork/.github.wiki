@@ -834,9 +834,9 @@ feasible given Ethereum exorbitant fees, Gora uses Layer-2 blockhain [Base](http
 for voting transactions and consensus. Connecting the two together, [Axelar](https://www.axelar.network/)
 cross-chain bridge transports Gora data between Ethereum and Base.
 
-On the highest level, the Gora workflow on Ethereum remains the same as on
-Algorand.  But there are two processes which are highly specific to Gora on
-Ethereum and are useful for node operators to understand in some detail.
+At the highest level, Gora workflow on Ethereum remains the same as on Algorand.
+But there are processes which are highly specific to Gora on Ethereum and are
+useful for node operators to understand in some detail.
 
 ### Staking and unstaking
 
@@ -869,12 +869,12 @@ user's destination smart contract is ultimately called (via Axelar bridge) from
 a voting transaction issued by a node. This leads to a situation where node
 operator has to pay, at least partially, for the execution of an arbitrary smart
 contract specified by an oracle user. To protect node operators, the required
-amount for this payment is minimal and would not be enough for user's smart
-contracts. Gora EVM users provide extra any gas for their smart contracts
-themselves via Gora's built-in gas accomulation mechainsm or ad-hoc in their
-destination smart contracts.
+amount for this payment is minimal and would not be enough for many user's smart
+contracts. Hence Gora EVM users provide the extra gas they need via Gora's
+built-in gas accomulation mechainsm or ad-hoc in their destination smart
+contracts themselves.
 
-### Setting up a Gora node for Ethereum
+## Setting up a Gora node for Ethereum
 
 Gora CLI tool offers to enable Ethereum support during normal node installation
 procedure (see [Getting Started](#getting-started)). The user chooses RPC
