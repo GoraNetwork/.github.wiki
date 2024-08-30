@@ -31,7 +31,7 @@ Table of Contents
      * [Introduction](#introduction)
      * [Prerequisites](#prerequisites)
      * [Getting Started](#getting-started)
-     * [Updating Gora Software](#updating-gora-software)
+     * [Updating or moving your Gora installation](#updating-or-moving-your-gora-installation)
      * [Gora node configuration](#gora-node-configuration)
   * [Developing Algorand applications with Gora](#developing-algorand-applications-with-gora)
      * [Requesting oracle data](#requesting-oracle-data)
@@ -111,13 +111,17 @@ To become a Gora node operator, one should possess the following:
 
 #### 2) Initialize your installation
 
-Initialization of a new Gora node involves the following key steps:
+To kick off the initialization process, run `./gora init`. You will be guided
+through the steps with prompts and messages. You can abort the process at any
+time by pressing `Ctrl-C`. During initialization Gora CLI tool will:
 
-  * Creating your Gora *participation account* on Algorand.
-  * Initializing it by linking it to your main Algorand account and supplying
+  * Create your Gora *participation account* on Algorand.
+  * Initialize it by linking it to your main Algorand account and supplying
     it with Gora tokens and Algo.
-  * Creating a Gora config file `~/.gora` with the info on these accounts as
+  * Create a Gora config file `~/.gora` with the info on these accounts as
     well as connection details for the Algorand node that your Gora node will use.
+
+To start over, rename or delete the produced config file `~/.gora`.
 
 **WARNING!** *At no time should you run Gora software as root. If hacked, a program
 executed with root priveleges becomes a gateway to complete control of your system.
@@ -130,11 +134,6 @@ through. For docker-related errors, make sure you have added yourself to `docker
 user group. When adding priveleges to your normal user account is undesirable,
 create a new user `gora` with `useradd` command, give it the necessary
 permissions and perform all Gora-related operations as that user.*
-
-To kick off the initialization process, run `./gora init`. You will be guided
-through the steps with prompts and messages. You can abort the process at any
-time by pressing `Ctrl-C`. To start over, rename or delete the produced config
-file `~/.gora`.
 
 *Make sure that your participation account balance is at least* **10 ALGOs**.
 *It should have received them during initialization via Gora web app that the
@@ -218,14 +217,22 @@ To stop an instance run locally in the foreground, hit `Ctrl-C`, or execute
 `./gora docker-stop` if it is running in the background. For stopping an
 AWS-deployed Node Runner instance, execute: `./gora aws-stop`.
 
-### Updating Gora Software
+### Updating or moving your Gora installation
 
 Gora CLI tool is updated with `gora update` command. It checks whether there is
 a more recent version than the one being run, and if so, offers to upgrade it by
-downloading and replacing `gora` binary. Current binary will be backed up.  GNR
-is distributed as a docker image, so it will be automatically updated whenever
-your Gora node is started. To ensure that you are running the latest version,
-simply stop and start your node again.
+downloading and replacing the `gora` binary. Current binary will be backed up.
+GNR is distributed as a docker image, so it will be automatically updated
+whenever your Gora node is started. To ensure that you are running the latest
+version, simply stop and start your node again.
+
+Your can move your Gora installation to a new server without setting it up from
+scratch. Copy the `gora` binary to a new location of your choice and `~/.gora`
+configuration file to your home directory on the new server. Make sure you have
+Docker installed and enabled for the user that runs Gora node on the new server
+as well. When you start your node for the first time at the new location, it may
+take some time to fetch the GNR docker image. Make sure not to run multiple nodes
+off the same configuration at the same time.
 
 ### Gora node configuration
 
