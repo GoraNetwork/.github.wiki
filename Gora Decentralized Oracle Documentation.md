@@ -42,12 +42,12 @@ Table of Contents
      * [Checking that your application is making request calls](#checking-that-your-application-is-making-request-calls)
      * [Monitoring how your requests are processed](#monitoring-how-your-requests-are-processed)
      * [Diagnosing issues with destination application](#diagnosing-issues-with-destination-application)
-  * [Ethereum support](#ethereum-support)
+  * [Base support](#base-support)
      * [Staking and unstaking](#staking-and-unstaking)
      * [Voting and delivering oracle results](#voting-and-delivering-oracle-results)
      * [Gas and Ether payments](#gas-and-ether-payments)
-     * [Setting up a Gora node for Ethereum](#setting-up-a-gora-node-for-ethereum)
-     * [Developing with Gora for Ethereum](#developing-with-gora-for-ethereum)
+     * [Setting up a Gora node for Base](#setting-up-a-gora-node-for-base)
+     * [Developing with Gora for Base](#developing-with-gora-for-base)
 
 ## Running a Gora node
 
@@ -830,84 +830,38 @@ TEAL source context accordingly.
 To mininize risks of making error in repsonse handling, we recommend using
 Gora Python library available as a [PIP package](https://pypi.org/project/gora/ "Gora PIP package page").
 
-## Ethereum support
+## Base support
 
-Gora supports Ethereum via its native [ERC-20 token](https://etherscan.io/token/0x3b9b5AD79cbb7649143DEcD5afc749a75F8e6C7F).
-Gora users can stake Gora tokens, make Gora requests and receive responses - all on
-native Ethereum.
-
-To make mass on-chain voting required by a decentalized oracle financially
-feasible given Ethereum exorbitant fees, Gora uses Layer-2 blockhain [Base](https://www.base.org/)
-for voting transactions and consensus. Connecting the two together, [Axelar](https://www.axelar.network/)
-cross-chain bridge transports Gora data between Ethereum and Base.
-
-At the highest level, Gora workflow on Ethereum remains the same as on Algorand.
-But there are processes which are highly specific to Gora on Ethereum and are
-useful for node operators to understand in some detail.
-
-### Staking and unstaking
-
-Once a node operator changes their stake amount, Gora Ethereum smart contract
-sends a cross-chain message with updated stake amount via Axelar to Gora Base
-smart contract. Gora base smart contract receives the message and updates its
-stake value with the value from Gora Ethereum smart contract. This way Gora
-staking information on Base is kept in sync with such on Ethereum. There is no
-Gora token on Base and users cannot change their stakes on Base independently
-from Ethereum. The process of syncing up a stake in this way can sometimes take
-up to 30 minutes on Base Sepolia testnet due to Axelar bridge finality time.
-
-### Voting and delivering oracle results
-
-Since Ethereum stake amounts are available to Gora smart contract on Base, it
-can collect and tally up node votes. Transaction fees on Base are very low, and
-so are node operator expenses on voting. The consensus mechanism is essentially
-the same as on Algorand, except that stake amounts are used instead of VRF
-function outputs to weight votes. If a voting on an oracle request results in
-consensus, Gora Base smart contract sends a cross-chain message via Axelar to
-Gora Ethereum smart contract. Which, in turn, forwards it to the destination
-smart contract specified by the requester. Like staking, this step can take up
-to 30 minutes on Base Sepolia testnet due to Axelar bridge finality time.
-
-### Gas and Ether payments
-
-Contrary to Algorand, Ethereum-type transactions have no preset opcode budgets,
-but are charged for dynamically based on actual resource (gas) usage. Oracle
-user's destination smart contract is ultimately called (via Axelar bridge) from
-a voting transaction issued by a node. This leads to a situation where node
-operator has to pay, at least partially, for the execution of an arbitrary smart
-contract specified by an oracle user. To protect node operators, the required
-amount for this payment is minimal and would not be enough for many user's smart
-contracts. Hence Gora EVM users provide the extra gas they need via Gora's
-built-in gas accomulation mechainsm or ad-hoc in their destination smart
-contracts themselves.
+Gora has experimental support for Base with Gora ERC-20 token deployed on Base
+Sepolia and Base mainnet chains. Users can stake Gora tokens, make Gora requests
+and receive responses. At the highest level, Gora workflow on Ethereum remains
+the same as on Algorand.
 
 ## Setting up a Gora node for Ethereum
 
 Gora CLI tool offers to enable Ethereum support during normal node installation
 procedure (see [Getting Started](#getting-started)). The user chooses RPC
-endpoints for Ethereum and Base nodes, then the CLI tool creates node
-accounts using these automatically. Since only testnet networks are currently
-supported, official free-tier endpoints are available and will be offered as
-defaults. When Gora is deployed to mainnet networks, the user will have to
-provide mainnet endpoints themselves, likely by using some of the paid
-services or running their own nodes.
+endpoints for Base access, then the CLI tool creates node accounts using these
+automatically. Since only testnet networks are currently supported, official
+free-tier endpoints are available and will be offered as defaults. When Gora is
+deployed to mainnet networks, the user will have to provide mainnet endpoints
+themselves, likely by using some of the paid services or running their own
+nodes.
 
 To check whether Ethereum functionality is enabled, run `gora info`, e.g.:
 
 ```
 $ gora info
 ...
-EVM chain "ethereumSepolia": "https://rpc2.sepolia.org", slave: "baseSepolia"
-EVM node address on "ethereumSepolia": 0xd7E356a67578aCCD20792FFC0CA280E074938133
-EVM slave chain "baseSepolia": "https://sepolia.base.org"
+EVM chain "ethereumSepolia": "https://sepolia.base.org"
 EVM node address on "baseSepolia": 0x0238F997d31f3771FC6B7F814947d1f049f5a18C
 $
 ```
 
-This tells us that an EVM network named "ethereumSepolia" is enabled with
-`https://rpc2.sepolia.org` as RPC API endpoint, `0xd7E356a67578aCCD20792FFC0CA280E074938133`
-as node address, and another EVM network "baseSepolia" is configured as its
-slave one. Such information information is shown for each configured EVM network.
+This tells us that an EVM network named "baseSepolia" is enabled with
+`https://sepolia.base.org` as RPC API endpoint and`0x0238F997d31f3771FC6B7F814947d1f049f5a18C`
+as node address. Such information information is shown for each configured EVM
+network.
 
 #### Setting stake amount
 
