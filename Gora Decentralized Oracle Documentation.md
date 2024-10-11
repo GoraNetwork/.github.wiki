@@ -832,12 +832,12 @@ Gora Python library available as a [PIP package](https://pypi.org/project/gora/ 
 
 ## Base support
 
-Gora has experimental support for Base with Gora ERC-20 token deployed on Base
-Sepolia and Base mainnet chains. Users can stake Gora tokens, make Gora requests
-and receive responses. At the highest level, Gora workflow on Ethereum remains
-the same as on Algorand.
+Gora supports [Base](https://base.org/) blockchain with Gora ERC-20 token
+deployed on Base Sepolia and mainnet chains. Users can stake Gora tokens, make
+Gora requests and receive responses. At the highest level, Gora workflow on
+Base remains the same as on Algorand.
 
-## Setting up a Gora node for Ethereum
+## Setting up a Gora node for Base
 
 Gora CLI tool offers to enable Ethereum support during normal node installation
 procedure (see [Getting Started](#getting-started)). The user chooses RPC
@@ -848,18 +848,19 @@ deployed to mainnet networks, the user will have to provide mainnet endpoints
 themselves, likely by using some of the paid services or running their own
 nodes.
 
-To check whether Ethereum functionality is enabled, run `gora info`, e.g.:
+To check whether Base functionality is enabled, run `gora info`, e.g.:
 
 ```
 $ gora info
 ...
-EVM chain "ethereumSepolia": "https://sepolia.base.org"
-EVM node address on "baseSepolia": 0x0238F997d31f3771FC6B7F814947d1f049f5a18C
+EVM chain "baseMainnet":
+  Server: "https://base-api.example.org"
+  Address: "0x0779dFd62d85c6db566D71214BbD2F62A473C3e2"
 $
 ```
 
-This tells us that an EVM network named "baseSepolia" is enabled with
-`https://sepolia.base.org` as RPC API endpoint and`0x0238F997d31f3771FC6B7F814947d1f049f5a18C`
+This tells us that an EVM network named "baseMainnet" is enabled with
+`https://base-api.example.org` as RPC API endpoint and`0x0779dFd62d85c6db566D71214BbD2F62A473C3e2`
 as node address. Such information information is shown for each configured EVM
 network.
 
@@ -867,11 +868,9 @@ network.
 
 For a Gora node to participate in consensus, it must have a valid stake.  At
 this time, stakes on EVM networks can only be updated with Gora CLI tool using
-`evm-set` command. Before stake can be increased, Gora tokens must be
-transferred to the node's master network address using any Ethereum wallet.
-Considering the example above, it would be `0xd7E356a67578aCCD20792FFC0CA280E074938133`
-as "ethereumSepolia" is the master network. Slave networks do not have Gora
-tokens and mirror stakes from master ones.
+`evm-set` command. Before stake can be increased, Gora tokens must be transferred
+to the node's address using any Base-compatible wallet. Considering the example
+above, it would be `0x0779dFd62d85c6db566D71214BbD2F62A473C3e2`.
 
 Once node's token balance equals or exceeds the desired stake amount, run
 `gora evm-set --network <network> stake <amount>` to make your stake on
