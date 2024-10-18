@@ -1,26 +1,25 @@
 ## About Gora
 
-[Gora](https://gora.io/ "Gora official website") enables
-[Algorand](https://algorand.com/ "Algorand official website") smart contracts to
-interact with the outside world. Getting financial information from select
-high-quality providers, querying and extracting data from any public URL,
-calling online APIs or running arbitrary code without the limitations of
-on-chain execution is all made possible by Gora. To maintain security and
-trust, Gora relies on decentralization. A network of independent Gora nodes
-executes requested operations in parallel and certifies the outcome through a
-consensus procedure based on the same principles as Algorand itself.
+[Gora](https://gora.io/ "Gora official website") enables blockchain programs
+(smart contracts) to interact with the outside world. Getting financial
+information from high-quality providers, extracting arbitrary data from public
+pages, calling online APIs or running Web Assembly code off-chain - is all made
+possible by Gora. To maintain security and trust, Gora relies on decentralization.
+A network of independent Gora nodes executes requested operations in parallel and
+certifies the outcome via reliable consensus procedure.
 
 |**Gora structure and workflow overview**|
 |:--:|
 |<img src="overview.svg" width="500">|
 
 Customers interact with Gora in one of the three roles: investor, node operator
-and smart contract developer. An investor purchases Gora tokens and delegates
-them to a node operator, receiving a share of their rewards. A node operator
-stakes Gora tokens (their own or investor's) and runs Gora Node Runner software
-to process oracle requests and receive tokens in rewards. A smart contract
-developer writes applications that make use of Gora smart contract API.  Here
-you will find detailed documentation for each of these usage scenarios.
+or smart contract developer. An investor purchases Gora tokens and delegates
+them to a node operator, receiving a share of rewards accrued from processing
+Gora requests. A node operator stakes Gora tokens (their own or investor's) and
+runs Gora Node Runner software to process Gora requests and be rewarded in Gora
+tokens. A smart contract developer writes applications that make use of Gora
+smart contract API. Here you will find detailed documentation for each of these
+usage cases.
 
 ## Contents
 
@@ -53,18 +52,18 @@ Table of Contents
 
 ### Introduction
 
-Gora node functionality is provided by *Gora Node Runner (GNR)* sofware.
-It performs the following key tasks:
+Gora node functionality is provided by *Gora Node Runner (GNR)* sofware that:
 
-  * Monitoring of Algorand blockchain for new oracle requests
-  * Processing of oracle requests by querying data sources or running off-chain code
-  * Submission of results for consensus certification to Gora smart contracts
+  * Monitors blockchain networks for incoming Gora requests
+  * Processes Gora requests by querying data sources or running off-chain code
+  * Submits the results for consensus verification to Gora smart contracts
 
 The GNR is distributed as a Linux-based [Docker](https://docker.io/ "Docker official website")
-image. It can to run on any docker-enabled customer host or in Amazon cloud as an
+image that runs on any docker-enabled customer host or in Amazon cloud as an
 [AWS Fargate](https://aws.amazon.com/fargate/ "AWS Fargate official page")
-application. Like all power user functionality, GNR is accessed via [Gora CLI tool](https://download.goracle.io/ "Gora CLI tool downloads area") -
-a self-contained command-line executable.
+application. GNR is managed via [Gora CLI tool](https://download.goracle.io/ "Gora CLI tool downloads area") -
+a self-contained command-line executable that encapsulates all required
+functionality for Gora node operators or power users.
 
 |**Gora node operation workflow and options**|
 |:--:|
@@ -76,24 +75,25 @@ a self-contained command-line executable.
 To become a Gora node operator, one should possess the following:
 
 - Ability to work with command-line (CLI) tools and Linux OS in general.
-  Advanced customization may require editing of text files in JSON
-  format. If you are not comfortable with the above, it is recommended that you
-  enlist professional help or get up to speed using resources widely available
-  online.
-
-- Access to a live Algorand node connected to the mainnet network. Gora node
-  operators may use one of the free Algorand API service providers or,
-  preferably, run their own Algorand nodes. The latter is beyond the scope of
-  this document, but is well-described in [Algorand's official guide](https://developer.algorand.org/docs/run-a-node/setup/install/).
-
-- A funded Algorand mainnet account with a wallet connected to it for opting into
-  Gora applications, receiving Gora tokens and staking them.
+  Advanced customization may require editing of text files in JSON format. If
+  you are not comfortable with the above, it is recommended that you enlist
+  professional help or get up to speed using resources widely available online.
 
 - A 64-bit x86 Linux host with [Docker](https://docker.io/ "Docker official website")
   installed, or an [AWS](https://aws.amazon.com/ "AWS Official website") account.
   Gora software is not thoroughly tested on Mac OS at this time, but some of its
   users reported success with Linux instrucitons, so others are welcome to
   follow them at their own risk.
+
+- Access to a live API node for each blockchain network they are going to
+  support. Gora serves multiple blockchains, such as [Base](https://base.org/)
+  and [Algorand](https://algorand.org/) and access options vary per chain. They
+  are listed in Appendix 1 at the end of this document. In any case, you can
+  always run a blockchain node yourself which many Gora node operators do.
+
+- A funded blockchain account with a wallet connected to it for each supported
+  blockchain network. It is used for opting into Gora applications, receiving
+  Gora tokens and staking them.
 
 ### Getting Started
 
