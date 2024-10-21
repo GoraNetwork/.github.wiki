@@ -331,6 +331,488 @@ GNR itself follows the same process inside its docker container. But since the
 docker image contains no config files, it takes all its config from
 `GORA_CONFIG` variable which is set and passed to it by the CLI tool.
 
+## Developing with Gora on EVM-compatible networks
+
+Customer applications interact with Gora by calling Gora smart contracts. At
+this time, on EVM-compatible networks there is one such contract which we will
+call *Gora main contract*.  Smart contracts can be called from any software, but
+we will concentrate on calling Gora from other smart contracts because this is
+how you normally use a blockchain oracle.
+
+On EVM-compatible networks, smart contracts are almost always written in
+[Solidity](https://soliditylang.org/), so this is the language we will use in
+our documentation and examples. For a quick hands-on introduction to using Gora
+from your Solidity programs, skip to [Included Solidity examples](#included-solidity-examples).
+For a more complete overview as well as API reference, read on.
+
+### Calling Gora
+
+Gora functionality is available as *methods* of the main Gora smart contract.
+To start using it, you need to find out Gora main contract address for the
+blockchain network you are going to use. The preferred way to do so is by running
+`info` command of Gora CLI tool. For example (with irrelevant output removed):
+```
+$ ./gora info
+...
+EVM chain "baseSepolia":
+  ...
+  Gora main contract: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ...
+EVM chain "baseMainnet":
+  ...
+  Gora main contract: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+...
+$
+```
+
+Another method, that does not require any tools, is to check the home page of
+Gora Explorer for the network in question. For example,
+[Gora Explorer for Base mainnet](https://mainnet.base.explorer.gora.io/).
+Gora main contract address is shown next to "Gora App" label. The downside
+of this method is that it will not work for devloper's test networks that may
+be running locally or publically alongside official ones.
+
+With a Gora main contract address, you can create a Gora API Solidity object
+and start making Gora calls. For example, read the total staked value in the
+system:
+
+```
+  address constant goraMainAddr = address(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa);
+  Gora gora = Gora(goraMainAddr);
+  uint totalStake = gora.totalStake();
+```
+
+
+### Requesting oracle data
+
+Gora requests are made by calling `request` method of the main Gora smart
+contract. This contract's address is a part of Gora network configuration
+and can be  using `info` command of the Gora CLI tool. For example (with
+irrelevant output removed):
+```
+$ ./gora info
+...
+Main app ID: 439550742
+...
+$
+```
+
+The `request` method accepts following arguments:
+
+|Name          |ABI Type           |Description
+|--------------|-------------------|--------------------------------------|
+|`request_args`|`byte[]`           |Encoded request specification         |
+|`destination `|`byte[]`           |Encoded destination call specificaiton|
+|`type        `|`uint64`           |Request type ID|
+|`key         `|`byte[]`           |Unique request key|
+|`app_refs    `|`uint64[]`         |app references to pass through to destination|
+|`asset_refs  `|`uint64[]`         |asset references to pass through to destination|
+|`account_refs`|`address[]`        |account references to pass through to destination|
+|`box_refs    `|`(byte[],uint64)[]`|box references to pass through to destination|
+
+#### Encoding request specification
+
+A request specification is an instance of a structured [Algorand ABI type](https://arc.algorand.foundation/ARCs/arc-0004 "Algorand ABI specification").
+The exact ABI type depends on the type of oracle request being specified, but it
+is always supplied to the request method encoded as a byte string. This allows
+Gora to add new request types without changing its smart contracts.
+
+Currently Gora supports three request types:
+
+ * Type #1 - classic requests, querying sources predefined by Gora
+ * Type #2 - general URL requests, for arbitrary URLs and advanced data extraction methods
+ * Type #3 - off-chain computation requests
+
+At the highest level of Algorand ABI type definition, all of these types have
+the following structure:
+
+`tuple(source_spec[], aggregation, user_data)`.
+
+Where:
+
+ * `source_spec[]` - array of source specifications. A single oracle request can query multiple sources.
+ * `aggregation: uint32` - how results from the sources are aggregated
+   (`0` - no aggregation, `1` - maximum, `2` - minimum, `3` - average).
+ * `user_data: byte[]` - any user-supplied data to attach to request and its response
+
+A a source specification is a structured Algorand ABI type instance that
+describes an oracle source query.  Its exact ABI type depends on the request
+type and is described below.
+
+|**Gora oracle request types**|
+|:--:|
+|<img src="request_types_0.svg" width="600">|
+
+##### Request type #1 - classic requests
+
+This is the original Gora request type which relies on oracle source definitions
+bundled with GNR. Source specifications for requests of this type contain the
+following fields:
+
+|Name         |ABI Type         |Description
+|-------------|-----------------|------------------------------------|
+|`source_id`  |`uint32`         |numeric id of an oracle source      |
+|`source_args`|`byte[][]`       |positional arguments to the source  |
+|`max_age`    |`uint32`         |maximum age of source data in seconds to be considered valid |
+
+Available sources and arguments applicable to them can be examined by running:
+`gora dev-sources`. The list of classic sources is defined by Gora is subject to
+extension in future releases.
+
+###### Parametrized sources
+
+To add flexibility to classic requests, certain source properties can be
+specified on per-query basis.
+
+For example, if a source provides many pieces of data from the same endpoint, it
+is more convenient to let the requester specify the ones they want than to
+define a separate source for each. This is achieved by *parametrizing*
+`value_path` property. Setting it to `##0` in the oracle source definition will
+make Gora nodes take its value from 0'th argument of the request being
+served. Parameter placeholders can just as well be placed inside strings where
+they will be substituted, e.g. `http://example.com/##2&a=123`.
+
+The following oracle source definition properties can be parametrized: `url`,
+`value_path`, `timestamp_path`, `value_type`, `value`, `round_to`, `gateway`.
+*Substituted values are always treated as strings*. For example, when supplying a
+parameter to set `round_to` field to `5`, the string `"5"` must be used rather than
+numeric value of `5`.
+
+##### Request type #2 - general URL requests
+
+This type of oracle request does not depend on a pre-configured list of oracle
+sources and allows authentication via third party without compromising
+decentralization. Source specifications for requests of this type contain the
+following fields:
+
+|Name             |ABI Type |Description
+|-----------------|---------|------------------------------------|
+|`url`            |`byte[]` |source URL to query
+|`auth_Url`       |`byte[]` |authenticator URL
+|`value_expr`     |`byte[]` |expression to extract value from response
+|`timestamp_expr` |`byte[]` |expression to extract timestamp from response
+|`max_age`        |`uint32` |maximum age of data in seconds  to be considered valid
+|`value_type`     |`uint8`  |return value type: `0` for string, `1` for number
+|`round_to`       |`uint8`  |number of digits to round result to (`0` for no rounding)
+|`gateway_url`    |`byte[]` |gateway url (not for general use)
+|`reserved_0`     |`byte[]` |reserved for future use
+|`reserved_1`     |`byte[]` |reserved for future use
+|`reserved_2`     |`uint32` |reserved for future use
+|`reserved_3`     |`uint32` |reserved for future use
+
+###### Third-party authentication
+
+General URL requests support using third party services to access sources that
+require authentication. For example, a price data feeds provider may protect
+their paid endpoints by requiring an access key (password) in URLs. Since
+everything stored by the blockchain is public, authentication keys cannot be
+held by smart contracts or included in oracle requests. Node operators may
+configure their own access keys for some sources, but not in the general case.
+Third-party authentication services that issue one-time authentication keys on
+per-request basis are designed to fill that gap. When `auth_url` field in the
+source specification is filled, Node Runner software will call this URL and
+receive a temporary auth key. The authenticator service will check that the node
+runner and the oracle request are both eligible to receive it.
+
+###### Data extraction expressions
+
+expressions in `value_expr` and `timestamp_expr` fields follow the format:
+`<type>:<expression>`, e.g. `jsonpath:$.data`. The following expression
+types are supported:
+
+ * `jsonpath`: JSONPath expression, see: https://datatracker.ietf.org/doc/draft-ietf-jsonpath-base/
+ * `xpath`: XPath expression, see: https://www.w3.org/TR/2017/REC-xpath-31-20170321/
+ * `regex`: JavaScript regular expression, see: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
+ * `substr`: substring specification, start and end offsets, e.g. `substr:4,11`
+ * `bytes`: same as substr, but operates on bytes rather than characters
+
+##### Request type #3 - off-chain computation
+
+For use cases that require even more flexibility, Gora supports oracle requests
+that execute user-supplied [Web Assembly](https://webassembly.org/) code. The
+code is executed off-chain by Gora network nodes and is subject to resource
+limits.
+
+To make use of this feature the developer must write their program using Gora
+Off-Chain API in any language that compiles to Web Assembly. Compiled binary is
+then made available to Gora network nodes in one of the three ways: verbatim as
+a request parameter (for small programs), in on-chain box storage or as a
+download at a public URL.
+
+
+|**Gora off-chain computation workflow**|
+|:--:|
+|<img src="off_chain.svg" width="500">|
+
+
+Request specification ABI type for this kind of request has the
+following structure:
+
+|Name         |ABI Type    |Description
+|-------------|------------|------------------------------------|
+|`api_version`|`uint32`    | minimum off-chain API version required
+|`spec_type`  |`uint8`     | how executable is  specified (see below)
+|`exec_spec`  |`bytes[]`   | executable specification
+|`exec_args`  |`bytes[][]` | positional arguments to the executable
+|`reserved_0` |`bytes[]`   | reserved for future use
+|`reserved_1` |`bytes[]`   | reserved for future use
+|`reserved_2` |`uint32`    | reserved for future use
+|`reserved_3` |`uint32`    | reserved for future use
+
+`spec_type` value determines what is contained in `exec_spec` as follows:
+
+ * `0` - executable body itself
+ * `1` - 8-byte app ID followed by box name for reading from on-chain box storage
+ * `2` - URL to fetch the executable from
+
+To get a grasp of Gora Off-Chain API and execution model, start with this example
+program: [`example_off_chain_basic.c`](https://github.com/GoraNetwork/developer-quick-start/blob/main/example_off_chain_basic.c "Basic off-chain example C program").
+It returns the phrase "Hello world!" as an oracle value and is self-explanatory.
+To compile it, install [Clang](https://clang.llvm.org/) C compiler version 12 or newer
+and run:
+```
+clang example_off_chain_basic.c -Os --target=wasm32-unknown-unknown-wasm -c -o example_off_chain_basic.wasm
+```
+
+For a more advanced example, featuring URL requests and asynchronous operations,
+see: [`example_off_chain_multi_step.c`](https://github.com/GoraNetwork/developer-quick-start/blob/main/example_off_chain_multi_step.c "Advanced multi-step off-chain example C program")
+
+This program does useful work and is extensively commented. It takes a British
+postcode as a parameter, queries two data sources, building their URLs
+dynamically, and returns current air temperature in the area of said postcode.
+This requires two data-retrival operations: getting postcode geographical
+coordinates and querying current weather at them.
+
+Because of certain limitations of Web Assembly, programs cannot efficiently
+pause while waiting to receive data from extrnal sources such as URLs.  To work
+around that, Gora off-chain programs are run in *steps*. Steps are essentially
+repeated executions of the program with a shared context that includes current
+execution number. A *step* starts when the program's *main function* is called
+by the executing node and ends when it returns.
+
+During a step, the program can schedule HTTP(S) requests, possibly using URL
+templates that it can fill at run time. When the step ends, these requests are
+executed by the Gora node and on their completion, the next step commences. The
+program can access request results as well as other node-provided data such as
+the number of step currently executing via data structure passed to it as an
+argument.
+
+Finishing a step, the program always returns a value which tells the Gora node
+what to do next: execute another step, finish successfully or terminate with a
+specific error code. For the list of valid return values, see
+[`gora_off_chain.h`](https://github.com/GoraNetwork/developer-quick-start/blob/main/gora_off_chain.h)
+header file.
+
+To compile this example program, run:
+```
+clang example_off_chain_multi_step.c -Os --target=wasm32-unknown-unknown-wasm -c -o example_off_chain_multi_step.wasm
+```
+
+To execute the compiled binary using Gora CLI and default test destination app, run:
+```
+gora request --off-chain ./off_chain_example.wasm --args sm14hp
+```
+
+##### Multi-value requests and responses
+
+This feature allows requests of type 1 and 2 to fetch multiple pieces of data
+from the same source response. Normally, `value_path` property contains a single
+expression, so just one value is returned by an oracle request. To return
+multiple values, it is possible to specify multiple expressions separated by tab
+character. For example: `$.date\t$.time\t$.details.name`. Since an oracle return
+value must be a single byte string for the consensus to work, returned pieces of
+data are packed into Algorand ABI type - an array of strings:
+```
+const multiResponse = new Algosdk.ABIArrayDynamicType(Algosdk.ABIType.from("byte[]"));
+```
+To access individual results, smart contract handling the oracle response must
+unpack this ABI type. *N*th string in the array will correspond to the *n*th
+expression in the `valuePath` field. **Important:** all returned pieces of data
+in such responses are stringified, including numbers. For example, number
+`9183` will be returned as ASCII string `"9183"`. Smart contract code handling
+the response must make the necessary conversions.
+
+##### Rounding numeric response values
+
+Certain kinds of data, such as cryptocurrency exchange rates, are so volatile
+that different Gora nodes are likely to get slightly different results
+despite querying them at almost the same time. To achieve consensus between
+nodes when using such sources, Gora can round queried values. A source that
+supports rounding will have "Round to digits" field when shown with `gora
+sources --list` command. Usually, the rounding setting will be parametrized, for
+example: "Round to digits: ##3". This means that the number of significant
+digits to round to is supplied in parameter with index 3.  The *number must be
+provided in string representation*, like all parameters. Rounding will only
+affect the fractional part of the rounded number, all integer digits are always
+preserved. For example, if rounding parameter is set to "7", the number 123890.7251
+will be rounded to 123890.7, but the number 98765430 will remain unaffected.
+
+### Included Solidity examples
+
+The following extensively commented examples are provided as hands-on
+documentation and potential templates for your own  applications:
+
+ * [`example_basic.sol`](./example_basic.sol "Example app on Github") -
+   querying arbitrary HTTP JSON endpoints
+
+ * [`example_off_chain.sol`](./example_off_chain.sol "Example app on Github") -
+   getting data from multiple APIs and processing it with off-chain computation
+
+### Instant start for experienced Solidity developers
+
+> [!CAUTION]
+> *If you are not too experienced with Solidity, or just want to run Gora examples
+> or experiment modifying them, please skip to the next section.*
+
+Consider source code examples linked in the previous section. Integrate the APIs
+exposed in them into your own smart contracts, or deploy an example using your
+preferred setup, then modify it to build your app. For deployment, supply *Gora
+main smart contract address* as the first argument to the constructor, depending
+on the public network you are deploying to:
+
+  * Base Sepolia: `0xcb201275cb25a589f3877912815d5f17f66d4f13`
+  * Base Mainnet: `0xd4c99f88095f32df993030d9a6080e3be723f617`
+
+Once deployed, your smart contract should be ready to issue Gora requests and
+receive Gora responses. For Base Sepolia, there is currently no fee for Gora
+requests. For Base Mainnet, you must have some Gora tokens on the querying
+account's balance to pay for requests.
+
+> [!NOTE]
+> *To develop your own applications with Gora and to deploy them to production
+> networks, you are expected to use tools of your own choice. Gora does not try
+> to bind you to any specific EVM toolchain.*
+
+### Setting up local development environment
+
+Following the steps below will set you up with a complete environment for
+compiling and deploying Gora smart contract examples.
+
+#### 1. Check operating system compatibility
+
+Open a terminal session and execute: `uname`. If this prints out `Linux`,
+continue to the next step. If the output is anything else, you may proceed
+at your own risk, but with a non-Unix OS you will almost certainly fail.
+
+#### 2. Clone this repository
+
+Install [Git](https://git-scm.com/) if not already done so, then run:
+```
+$ git clone https://github.com/GoraNetwork/developer-quick-start
+```
+You should get an output like:
+```
+Cloning into 'developer-quick-start'...
+remote: Enumerating objects: 790, done.
+remote: Counting objects: 100% (232/232), done.
+remote: Compressing objects: 100% (145/145), done.
+remote: Total 790 (delta 156), reused 159 (delta 85), pack-reused 558 (from 1)
+Receiving objects: 100% (790/790), 67.78 MiB | 1.43 MiB/s, done.
+Resolving deltas: 100% (469/469), done.
+$
+```
+
+#### 3. Change to EVM subdirectory and install NPM dependencies
+
+Execute the following two commands:
+```
+$ cd developer-quick-start/evm
+$ npm i
+```
+
+You should then see something like this:
+```
+added 9 packages, and audited 10 packages in 3s
+3 packages are looking for funding
+  run `npm fund` for details
+found 0 vulnerabilities
+$
+```
+
+If no errors popped up, proceed to the next step.
+
+####  4. Setup target blockchain network
+
+> [!IMPORTANT]
+> *Examples can be run on either local built-in blockchain network, or a public
+> network such as [Base Sepolia](https://sepolia.basescan.org/). We generally
+> recommend using the local network for development and trying things out. But
+> for users who do not want to install [Docker](https://docker.io/), have a
+> funded public network account and are OK with longer deploy/test iterations,
+> the public network option may be preferable.*
+
+##### Option 1: Use local development blockchain network
+
+Run `./start_dev_env`. The script will start up, displaying log output from
+local EVM nodes as well as local Gora node. It must be running while you deploy
+and run the example scripts. It is the default configuration for running examples,
+so no additional setup will be necessary. To terminate the script, ending the
+development session, hit, `Ctrl-C`.
+
+##### Option 2: Use a public network
+
+Public network configuration is set via environment variables. For example,
+to use Base Sepolia you would execute:
+```
+$ export GORA_EXAMPLE_EVM_MAIN_ADDR=0xcb201275cb25a589f3877912815d5f17f66d4f13
+$ export GORA_EXAMPLE_EVM_API_URL=https://sepolia.base.org
+$ export GORA_EXAMPLE_EVM_KEY=./my_base_sepolia_private_hex_key.txt
+```
+`./my_base_sepolia_private_hex_key.txt` is the example path to a text file
+containing private key for the account you want to use for deployment,
+in hex form. It can usually be found in account tools section of wallet
+software such as Metamask.
+
+The environment variables will be picked up by the example-running script
+discussed below. It should be possible to deploy example scripts to any public
+EVM network using this method. Deploying to a mainnets is, however, strongly
+discouraged for security reasons.
+
+#### Running and modifying the examples
+
+If using local development environment (option 1 in step 4 above), open another
+terminal window and change to the same directory in which you started the setup
+script. For public network configurtion (option 2 in step 4), please remain in
+the same terminal session.
+
+Then execute:
+```
+./run_example basic
+```
+or
+```
+./run_example off_chain
+```
+
+This should compile, deploy and run the example, providing detailed information
+on the outcome. For further details, consider [Included Solidity examples](#included-solidity-examples)
+section above. You are welcome to modify the examples source code and try it
+repeating the step above.
+
+### Composition of the development environment
+
+Gora EVM local development environment relies on the following pieces of software:
+
+ * Solidity compiler (`solc` binary). Used to compile examples and potentially
+   developer's own code.
+
+ * Geth EVM node software (`geth` binary). Provides local blockchain
+   functionality to model master (L1) and slave (L2) EVM networks. Both
+   instances of Geth are run in development mode (with `--dev` switch).
+   Hardhat is not used because it has shown issues with multiple concurrent
+   connections and was lagging behind recent Ethereum forks feature-wise.
+
+ * Gora smart contracts (files with `.compiled` extension), already compiled
+   into combined JSON format.
+
+`start_dev_env` script starts Geth instance, deploys Gora smart contracts and
+stays in the foreground, displaying log messages from the above as they come.
+Contrary to Gora Developer Quick Start package for Algorand, it must be running
+at all times to run Gora smart contracts locally. There is no way to start a
+Gora node or its local blockchain on-demand on per-example basis.  To end your
+development session and terminate the script, hit Ctrl-C in the terminal window
+running it.
+
 ## Developing Algorand applications with Gora
 
 Customer applications interact with Gora via smart contract calls. For a quick
@@ -919,12 +1401,3 @@ version of Gora smart contract:
       "mainContract": "0x12345a8F9B261065D982DFB324D3292695B50d18"
     },
 ```
-
-## Developing with Gora on EVM-compatible networks
-
-From the developer's standpoint, Gora on Ethereum is used in essentially the same
-way as on Algorand. Efforts were made to preserve the flows and data layouts as
-much as possible. The [Developer Quick Start for EVM](https://github.com/GoraNetwork/developer-quick-start/tree/main/evm)
-provides examples and a turn-key development environment for writing Solidity
-smart contracts with Gora and testing them locally. For further details, consider
-example source code and accompanying [documentation](https://github.com/GoraNetwork/developer-quick-start/blob/main/evm/README.md).
